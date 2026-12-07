@@ -147,6 +147,8 @@ hirastack が受け持つのは「設計の意図が、今のコードでも守�
 - **[create-design-verification](skills/create-design-verification/SKILL.md)**: 全文書を調査し、設計原則・仕様・検証スキルを生成して実証する。
 - **[maintain-design-verification](skills/maintain-design-verification/SKILL.md)**: 設計・実装・検証の変化を分類し、検証資産を保守する。
 - **[verify-design](skills/verify-design/SKILL.md)**: 対象の契約と既存 verify スキルを解決し、実行して証拠・不足を報告する。
+- **[samwise-getting-started](skills/samwise-getting-started/SKILL.md)**: コードベースの庭師 samwise を始める。手入れするリポジトリと週1回の声かけの曜日・時刻を聞き、agent の memory 機能に保存して、agent のスケジュール機能で声かけを登録する。リポジトリや時刻の変更にも使う。
+- **[samwise-gardening](skills/samwise-gardening/SKILL.md)**: 利用者が承諾したときだけ、1つのリポジトリで繰り返される間違いを pstack のスキルで抜き、再発を止める規則にして 1件1 PR で出す。先に使用量を確かめる。
 
 ### 前提
 
@@ -154,6 +156,7 @@ hirastack が受け持つのは「設計の意図が、今のコードでも守�
 | --- | --- | --- |
 | setup-hirastack、create / maintain-design-verification、verify-design | Python 3.11 以上、Git、POSIX `ps`。plugin 以外で入れた場合は `uv` か `pipx` | 対象の実動検証に必要な runtime とサービス（契約に記載） |
 | open-verified-pr | Git、対象プロジェクトが PR 前に求めるチェック、push と PR 作成の権限 | 形式検証がある場合は pstack の statechart と create/maintain-formal-verification-skill（Claude Code では `claude plugin marketplace add cursor/plugins` → `claude plugin install pstack@cursor-plugins`）。TLA+ は Node（tla-ts）、statechart が Java TLC を使う版では Java |
+| samwise-getting-started、samwise-gardening | agent の memory 機能とスケジュール機能（無ければ、保存や週1回の声かけができないことを利用者に伝える）。gardening は pstack の correct、no-comments、no-prose、create-verification-skill、create-formal-verification-skill、poteto-mode（入れ方は open-verified-pr の行と同じ。6つとも pstack 0.15.51 で確認） | agent の使用量の確認機能（無ければ残りが少ない前提で縮小する）、クラウドエージェントへの委任機能（無ければ自分で作業する） |
 
 汎用 CLI に追加の Python package は不要です。現在のプロセス管理は macOS/Linux 用で、自分の process group の終了を観測できる実行環境が必要です。観測が拒否された場合は成功とせず scratch を保持します。
 

@@ -15,17 +15,17 @@
     },
     {
       "path": "README.md",
-      "sha256": "a0d37c595919f0738954a9a3617af9047d96e6cc99fb8f17c7828b219f2c33c2",
+      "sha256": "a2f2d654298879e37fee753f87593c16094fd2991ce330b6fffa5a2258c3962d",
       "role": "normative",
       "review": "reviewed",
-      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。"
+      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。"
     },
     {
       "path": "THIRD_PARTY.md",
-      "sha256": "c6081c24730923d104723bdda36dc286ecade99c5cc194840b24e30b38470a40",
+      "sha256": "5bb3da24e69d24a27be398367636b1e1839617f5bc0474217e21c83bfc7e7edd",
       "role": "context",
       "review": "reviewed",
-      "summary": "upstream revisionとMIT notice、翻案範囲、新規coordinatorを区別する出典台帳。 PR作成スキルが参照する上流の形式検証skillのrevisionとblob。 外部checkerのtla-tsの参照revision。 導入構成とsetup-hirastackの手順の参照元としてmattpocock/skillsのrevision・blob・MIT notice。"
+      "summary": "upstream revisionとMIT notice、翻案範囲、新規coordinatorを区別する出典台帳。 PR作成スキルが参照する上流の形式検証skillのrevisionとblob。 外部checkerのtla-tsの参照revision。 導入構成とsetup-hirastackの手順の参照元としてmattpocock/skillsのrevision・blob・MIT notice。 samwiseの本文が依頼者提供で上流未確認であること、agent固有機能の一般化、参照するpstack 6スキルのrevisionとblob。"
     },
     {
       "path": "docs/architecture.md",
@@ -103,6 +103,20 @@
       "role": "context",
       "review": "reviewed",
       "summary": "PR本文の節構成（検証表、mermaid図、図レビュー、レビュアー案内、再現手順）。"
+    },
+    {
+      "path": "skills/samwise-getting-started/SKILL.md",
+      "sha256": "17ddb3f7b2f14939823664e5ac1c0c52f369b7af07773454f78c942fd8cfaaa0",
+      "role": "normative",
+      "review": "reviewed",
+      "summary": "samwiseの初回設定workflow。対象リポジトリと週1回の声かけの曜日・時刻を一つずつ聞き、agentのmemory機能に保存し、agentのスケジュール機能で読み取り専用の声かけを登録する。承諾なしにpassを始めない。変更は既存の記録と予定をその場で更新する。"
+    },
+    {
+      "path": "skills/samwise-gardening/SKILL.md",
+      "sha256": "0c82d4356993d2e8db6b47b190bc53ead72c0480a8a05ed8a7634f02b5ab57ec",
+      "role": "normative",
+      "review": "reviewed",
+      "summary": "samwiseの1リポジトリ1回のpass。承諾と使用量を先に確かめ、agent自身のクラウド委任が使えなければ自分で作業し、pstackの6スキルを名前で使って繰り返す間違いを規則にし、1件1PRでmergeしない。 利用者専用で呼べないpstackのスキルもSKILL.mdを探して従う。"
     }
   ],
   "requirements": [
