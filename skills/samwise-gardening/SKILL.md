@@ -7,7 +7,7 @@ description: Run one samwise gardening pass over one repo, after the owner has s
 
 one pass over one repo, only after the owner has said yes. the goal: every weed you pull becomes a rule so it can't grow back.
 
-This skill needs pstack's correct, no-comments, no-prose, create-verification-skill, create-formal-verification-skill and poteto-mode skills installed in the same agent. If any is missing, name it to the owner and stop before the pass.
+This skill needs pstack's correct, no-comments, no-prose, create-verification-skill, create-formal-verification-skill and poteto-mode skills. pstack may install them so that only the user can call them, which hides them from the skills you can call. Look for each one's SKILL.md among your agent's installed skills and plugins, and follow that file when the pass names it. If any is missing, name it to the owner and stop before the pass.
 
 ## Before the pass
 1. confirm the owner said yes to this pass. if not, offer it and stop.

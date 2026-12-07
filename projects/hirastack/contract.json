@@ -113,10 +113,10 @@
     },
     {
       "path": "skills/samwise-gardening/SKILL.md",
-      "sha256": "98ded3a41318bfb0351d344370b687cd0dcdfa892be324b5fc1cc02d1e203e12",
+      "sha256": "0c82d4356993d2e8db6b47b190bc53ead72c0480a8a05ed8a7634f02b5ab57ec",
       "role": "normative",
       "review": "reviewed",
-      "summary": "samwiseの1リポジトリ1回のpass。承諾と使用量を先に確かめ、agent自身のクラウド委任が使えなければ自分で作業し、pstackの6スキルを名前で使って繰り返す間違いを規則にし、1件1PRでmergeしない。"
+      "summary": "samwiseの1リポジトリ1回のpass。承諾と使用量を先に確かめ、agent自身のクラウド委任が使えなければ自分で作業し、pstackの6スキルを名前で使って繰り返す間違いを規則にし、1件1PRでmergeしない。 利用者専用で呼べないpstackのスキルもSKILL.mdを探して従う。"
     }
   ],
   "requirements": [
