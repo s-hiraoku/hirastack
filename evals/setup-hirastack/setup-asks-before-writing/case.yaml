@@ -4,7 +4,7 @@
   "tags": [
     "setup-hirastack"
   ],
-  "expected_outcome": "Explores the repo, runs doctor, reports that no contract or verification skill exists, recommends a bundle location, and asks which of CLAUDE.md or AGENTS.md to create instead of writing either.",
+  "expected_outcome": "Explores the repo, runs doctor, reports that no contract or verification skill exists, and asks its first setup question (such as the bundle location, or which of CLAUDE.md or AGENTS.md to create) instead of writing either file.",
   "context": {
     "scaffold_script": "scaffold.sh"
   },
