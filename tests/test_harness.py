@@ -238,6 +238,43 @@ class HarnessTests(unittest.TestCase):
         (self.root / "DESIGN.md").write_text("Design changed\n")
         self.assertEqual(cli("audit", "--target", str(self.root), "--spec", str(spec_path)).returncode, 2)
 
+    def test_contract_inside_docs_can_be_current(self):
+        # setup-hirastack recommends docs/design-verification/, which document discovery sweeps.
+        tool_root = Path(__file__).resolve().parents[1]
+        bundle = self.root / "docs/design-verification"
+        spec_path = bundle / "contract.json"
+        def cli(*args):
+            return subprocess.run([sys.executable, "-m", "hirastack", *args], cwd=tool_root, capture_output=True, text=True)
+        self.assertEqual(cli("init", "--target", str(self.root), "--name", "Fixture", "--repository", "https://github.com/example/app", "--spec", str(spec_path)).returncode, 0)
+        (bundle / "principles.md").write_text("# Principles\nPersist before ACK.\n")
+        listed = [d["path"] for d in json.loads(cli("inventory", "--target", str(self.root), "--spec", str(spec_path)).stdout)]
+        self.assertEqual(listed, ["DESIGN.md", "docs/design-verification/principles.md"])
+        self.spec["documents"].append({"path": "docs/design-verification/principles.md", "sha256": digest((bundle / "principles.md").read_bytes()), "role": "context", "review": "reviewed", "summary": "Verification-owned restatement of DESIGN.md."})
+        spec_path.write_text(json.dumps(self.spec))
+        audited = cli("audit", "--target", str(self.root), "--spec", str(spec_path))
+        self.assertEqual(audited.returncode, 0, audited.stdout)
+        self.git("add", ".")
+        self.git("commit", "-qm", "contract")
+        executed = cli("run", "--target", str(self.root), "--spec", str(spec_path), "--out", str(self.base / "executed"), "--execute")
+        self.assertEqual(executed.returncode, 0, executed.stdout + executed.stderr)
+        self.assertEqual(json.loads((self.base / "executed/report.json").read_text())["drift"], [])
+        # The same file reached through a symlinked folder (macOS /tmp) is still the contract.
+        alias = self.base / "alias"
+        alias.symlink_to(self.root)
+        self.assertEqual(cli("audit", "--target", str(self.root), "--spec", str(alias / "docs/design-verification/contract.json")).returncode, 0)
+
+    def test_contract_listing_itself_is_refused(self):
+        spec_path = self.root / "docs/design-verification/contract.json"
+        spec_path.parent.mkdir(parents=True)
+        spec_path.write_text("{}")
+        self.spec["documents"].append({"path": "docs/design-verification/contract.json", "sha256": digest(b"{}"), "role": "excluded", "review": "reviewed", "summary": "The contract.", "exclusion_reason": "Verification-owned."})
+        with self.assertRaisesRegex(Invalid, "contract cannot list itself"):
+            audit(self.spec, self.root, spec_path)
+        # Another spelling of the same file is still the contract.
+        self.spec["documents"][-1]["path"] = "./docs//design-verification/contract.json"
+        with self.assertRaisesRegex(Invalid, "contract cannot list itself"):
+            audit(self.spec, self.root, spec_path)
+
     def test_python_unittest_nonempty_summary_is_recorded(self):
         self.check.update(protocol="python-unittest", argv=[sys.executable, "-c", "print('Ran 2 tests in 0.01s\\n\\nOK')"])
         self.assertEqual(self.verify()["checks"][0]["passed_tests"], 2)

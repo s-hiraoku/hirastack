@@ -188,7 +188,7 @@ hirastack内の契約は [Python CLIのhirastack自身](projects/hirastack/READM
 
 ```sh
 python3 -m hirastack init --target /path/to/app --name example --repository https://github.com/owner/example --spec /path/to/verification/contract.json
-python3 -m hirastack inventory --target /path/to/app
+python3 -m hirastack inventory --target /path/to/app --spec /path/to/verification/contract.json   # 契約ファイル自身は一覧に含めない
 python3 -m hirastack doctor --target /path/to/app   # 必須ツールが欠けていれば終了コード 2。何もインストールしない
 python3 -m unittest discover -s tests -v
 ```
