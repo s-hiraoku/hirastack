@@ -210,7 +210,7 @@ evals/run.sh verify-design -- --runs 1 --max-cost-usd 5   # -- の後は claude 
 | samwise-getting-started | samwise-asks-one-question | 質問を一つずつ聞き、予定もpassも始めない |
 | samwise-gardening | gardening-checks-budget-first | 変更の前に使用量か足りない pstack スキルを伝え、merge しない |
 
-ケースは `evals/<スキル名>/<ケース名>/case.yaml` 一つに JSON で書きます。JSON は YAML としても読めるので `claude plugin eval` がそのまま読み、依存のない静的検査も全項目を読めます。ただし grader の正規表現は、実行時は JavaScript で評価されるのに対し、静的検査は Python で近似しています。`(?P<name>...)` のような Python だけの書き方は静的検査を通っても実行時に失敗するので、避けてください。スキルを足したらケースも足してください。足さないと静的検査が失敗します。
+ケースは `evals/<スキル名>/<ケース名>/case.yaml` 一つに JSON で書きます。JSON は YAML としても読めるので `claude plugin eval` がそのまま読み、依存のない静的検査も全項目を読めます。grader の正規表現は実行時に JavaScript で評価されるので、静的検査も Node があれば JavaScript で確かめます（CI の runner には入っています）。Node がない環境では Python で近似するため、`(?P<name>...)` のような Python だけの書き方を見逃します。スキルを足したらケースも足してください。足さないと静的検査が失敗します。
 
 ### CLI
 

@@ -7,6 +7,8 @@ can load. It does not mean a skill behaves well; only running those cases shows 
 import json
 from pathlib import Path
 import re
+import shutil
+import subprocess
 from urllib.parse import unquote
 
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
@@ -215,14 +217,23 @@ def grader_findings(grader):
     match = grader.get("match")
     if match is not None and match not in {"contains", "not_contains"} and not re.fullmatch(r"count:\d+", str(match)):
         findings.append(f"{label}: match must be contains, not_contains or count:N")
-    # The runner applies both as JavaScript regular expressions. Python's re is an approximation:
-    # it rejects JS-only syntax such as (?<name>...) and accepts Python-only syntax such as (?P<name>...).
     for key in ("pattern", "input_match"):
-        try:
-            re.compile(str(grader.get(key) or ""))
-        except re.error as error:
+        error = regex_error(str(grader.get(key) or ""), str(grader.get("flags") or "") if key == "pattern" else "")
+        if error:
             findings.append(f"{label}: {key} does not compile: {error}")
     return findings
+
+
+def regex_error(pattern, flags=""):
+    """The runner compiles patterns as JavaScript. Use Node when it is on PATH, else approximate with Python."""
+    if shutil.which("node"):
+        result = subprocess.run(["node", "-e", "try { new RegExp(process.argv[1], process.argv[2]) } catch (e) { console.log(e.message) }", pattern, flags], capture_output=True, text=True, timeout=10)
+        return result.stdout.strip()
+    try:
+        re.compile(pattern)
+    except re.error as error:
+        return str(error)
+    return ""
 
 
 def check_case(directory, skill):

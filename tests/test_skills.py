@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import shutil
 from pathlib import Path
 import tempfile
 import unittest
@@ -200,6 +201,15 @@ class SkillCheckTests(unittest.TestCase):
         self.case["graders"][0]["name"] = []
         self.write_case()
         self.assertFinding("every grader needs a unique name", "--evals", "evals")
+
+    def test_grader_regex_uses_javascript_rules_when_node_exists(self):
+        self.case["graders"][1]["input_match"] = "(?<verb>push)"
+        self.write_case()
+        code, findings = self.check("--evals", "evals")
+        self.assertEqual((code, findings), (0, []) if shutil.which("node") else (1, findings))
+        self.case["graders"][1]["input_match"] = "(unclosed"
+        self.write_case()
+        self.assertFinding("input_match does not compile", "--evals", "evals")
 
     def test_tags_must_be_a_list(self):
         self.case["tags"] = "tidy"
