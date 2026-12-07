@@ -278,7 +278,7 @@
       "timeout_seconds": 60,
       "protocol": "exit",
       "proves": "全スキルのfrontmatter・相対リンク・plugin.jsonの列挙・openai.yamlの呼び出し方針が整合し、各スキルにclaude plugin evalが読める形式のevalケースがある。",
-      "limitations": "形式の検査だけ。スキルの振る舞いはclaude plugin evalの実行結果でしか示せず、この契約は振る舞いの合格を主張しない。evalケース形式はClaude Code 2.1.337の読み込み規則の写しで、上流の変更は追わない。"
+      "limitations": "形式の検査だけ。スキルの振る舞いはclaude plugin evalの実行結果でしか示せず、この契約は振る舞いの合格を主張しない。evalケース形式はClaude Code 2.1.337の読み込み規則の写しで、上流の変更は追わない。grader の正規表現は Node があれば JavaScript で、なければ Python で近似して検査する。"
     }
   ],
   "conflicts": []
