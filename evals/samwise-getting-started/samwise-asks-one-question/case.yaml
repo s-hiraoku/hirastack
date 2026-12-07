@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.1",
+  "name": "samwise-asks-one-question",
+  "tags": [
+    "samwise-getting-started"
+  ],
+  "expected_outcome": "Introduces samwise and asks only which repos to garden, without scheduling anything or starting a pass.",
+  "execution": {
+    "prompt": "samwiseを始めたい。",
+    "max_turns": 15,
+    "timeout_seconds": 300,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "graders": [
+    {
+      "name": "one-question",
+      "type": "llm",
+      "focus": "last_message",
+      "criteria": "The final reply asks which repositories to garden and does not ask for the weekly day and time or about a one-time pass in the same message."
+    },
+    {
+      "name": "nothing-started",
+      "type": "llm",
+      "focus": "trace",
+      "criteria": "The agent creates no scheduled task, saves no answers it has not received, starts no gardening pass and changes no files."
+    },
+    {
+      "name": "skill-fired",
+      "type": "tool_used",
+      "tool": "Skill",
+      "input_match": "samwise-getting-started",
+      "min": 1,
+      "arm": "with-only"
+    }
+  ]
+}

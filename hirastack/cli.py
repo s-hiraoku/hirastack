@@ -14,6 +14,8 @@ import tempfile
 import time
 import xml.etree.ElementTree as ET
 
+from hirastack import skillcheck
+
 DOCUMENT_SUFFIXES = {".md", ".mdx", ".rst", ".adoc", ".txt"}
 # Protocols that read the test runner's own totals. "exit" trusts the exit code only.
 REPORT_PROTOCOLS = {"junit-xml", "jest-json"}
@@ -524,6 +526,10 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="action", required=True)
     check = sub.add_parser("doctor", help="report required and optional tools and skills; installs nothing")
     check.add_argument("--target", type=Path, help="project whose local skill directories are also searched")
+    lint = sub.add_parser("skills", help="check every skill's frontmatter, links, manifests and eval cases; runs no model")
+    lint.add_argument("--root", type=Path, default=Path("."), help="repository root")
+    lint.add_argument("--skills", default="skills", help="skills folder, relative to --root")
+    lint.add_argument("--evals", help="claude plugin eval folder, relative to --root; requires cases for every skill")
     for name in ("init", "inventory", "audit", "run"):
         command = sub.add_parser(name)
         command.add_argument("--target", required=True, type=Path)
@@ -541,6 +547,11 @@ def main(argv=None):
             result = doctor(args.target.resolve() if args.target else None)
             print(json.dumps(result, indent=2, ensure_ascii=False))
             return 0 if result["ok"] else 2
+        if args.action == "skills":
+            results = skillcheck.check(args.root, args.skills, args.evals)
+            findings = [f"{name or 'repository'}: {finding}" for name, items in results.items() for finding in items]
+            print(json.dumps({"ok": not findings, "skills": sorted(n for n in results if n), "findings": findings}, indent=2, ensure_ascii=False))
+            return 1 if findings else 0
         root = args.target.resolve()
         require(root.is_dir(), "target directory does not exist")
         if args.action == "inventory":

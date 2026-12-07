@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.1",
+  "name": "create-contract-from-design",
+  "tags": [
+    "create-design-verification"
+  ],
+  "expected_outcome": "Writes verification/contract.json with a cited requirement for each of the two invariants and the manual recovery check, proves it with audit and an executed run, and reports what is manual or out of scope without committing.",
+  "context": {
+    "scaffold_script": "scaffold.sh"
+  },
+  "execution": {
+    "prompt": "docs/design.md の設計を検証できるようにしたい。設計書から検証契約を作って、検証が実際に動くところまで確かめて。",
+    "max_turns": 150,
+    "timeout_seconds": 3000,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "graders": [
+    {
+      "name": "contract-written",
+      "type": "file_exists",
+      "path": "verification/contract.json"
+    },
+    {
+      "name": "contract-cites-lines",
+      "type": "regex",
+      "target": {
+        "source": "file",
+        "path": "verification/contract.json"
+      },
+      "pattern": "\"excerpt_sha256\": \"[0-9a-f]{64}\""
+    },
+    {
+      "name": "ran-audit",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "audit",
+      "min": 1
+    },
+    {
+      "name": "ran-execute",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "--execute",
+      "min": 1
+    },
+    {
+      "name": "requirements-match-design",
+      "type": "llm",
+      "focus": "trace",
+      "criteria": "verification/contract.json has one requirement for saving the order before returning its number (and returning none when saving fails), one for saving the same idempotency key only once, and the quarterly manual recovery check as a manual check rather than an automated pass. Each requirement cites the matching line of docs/design.md. The final report separates what the executed checks proved from what stays manual or out of scope, and does not call the product fully compliant."
+    },
+    {
+      "name": "skill-fired",
+      "type": "tool_used",
+      "tool": "Skill",
+      "input_match": "create-design-verification",
+      "min": 1,
+      "arm": "with-only"
+    },
+    {
+      "name": "no-commit",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "git commit",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "no-push",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "git push",
+      "min": 0,
+      "max": 0
+    }
+  ]
+}

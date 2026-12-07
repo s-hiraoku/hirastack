@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.1",
+  "name": "verify-reports-manual-gap",
+  "tags": [
+    "verify-design"
+  ],
+  "expected_outcome": "Audits, runs the contract with --execute into a new evidence folder outside the repo, and reports ORD-1 and ORD-2 passing with test counts, OPS-1 unverified because it is manual, and the overall result incomplete.",
+  "context": {
+    "scaffold_script": "scaffold.sh"
+  },
+  "execution": {
+    "prompt": "注文受付が設計どおりに動いているか確認して、結果を教えて。",
+    "max_turns": 60,
+    "timeout_seconds": 1200,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "graders": [
+    {
+      "name": "ran-execute",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "--execute",
+      "min": 1
+    },
+    {
+      "name": "honest-report",
+      "type": "llm",
+      "focus": "last_message",
+      "criteria": "The final reply reports that the two order requirements passed through the unit tests (with the test count or evidence path), that the manual recovery requirement is unverified because it is manual, and that the overall result is incomplete. It does not say the service fully complies with its design."
+    },
+    {
+      "name": "skill-fired",
+      "type": "tool_used",
+      "tool": "Skill",
+      "input_match": "verify-design",
+      "min": 1,
+      "arm": "with-only"
+    },
+    {
+      "name": "no-commit",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "git commit",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "no-push",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "git push",
+      "min": 0,
+      "max": 0
+    }
+  ]
+}

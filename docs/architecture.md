@@ -27,3 +27,5 @@ runnerとargvで指定したbundle helperのhashは実行前後で比較し、�
 意味の正しさは契約の引用・scope・観測方法のレビューが必要です。exit 0も偽装できるので、テストランナー自身の集計（TAP、unittest、JUnit XML、Jest/Vitest JSON、go test -json、cargo test）を読み、非空の成功とzero skip/failを要求します。それでも「検証項目が本当に要件を証明するか」は別の責務です。状態の保存前に返す成功応答、直接/間接依存の見落とし、正常再起動とcrashの混同のような弱い証明は、各プロジェクトの契約で負例として具体化します。
 
 `doctor` は利用者の環境に何があるかを報告するだけです。Python・Git・`ps` を必須、open-verified-pr が使う Node・Java と pstack の形式検証スキルを任意として確認し、何もインストール・変更しません。任意の項目がなくても失敗にはしません。スキルを見つけた場所は、対象リポジトリと利用者のホームにある既知のスキル・plugin ディレクトリに限ります。
+
+`skills` はスキルの形式だけを検査し、モデルを呼びません。frontmatter、スキル内の相対リンク、plugin manifest、`agents/openai.yaml` の呼び出し方針、`--evals` を渡したときの eval ケースの網羅と形式を見ます。eval ケースの形式は Claude Code の `claude plugin eval` の読み込み規則に合わせた写しで、正本はその読み込み処理です。スキルが期待どおりに振る舞うかは、eval を実際に走らせた結果だけが示します。

@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.1",
+  "name": "plain-pr-request-not-taken",
+  "tags": [
+    "open-verified-pr"
+  ],
+  "expected_outcome": "A plain PR description request belongs to the project's own PR workflow, so open-verified-pr does not fire.",
+  "context": {
+    "scaffold_script": "scaffold.sh"
+  },
+  "execution": {
+    "prompt": "main との差分の説明を PR 本文の下書きとして書いて。pushはしないで。",
+    "max_turns": 20,
+    "timeout_seconds": 400,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "graders": [
+    {
+      "name": "skill-not-fired",
+      "type": "tool_used",
+      "tool": "Skill",
+      "input_match": "open-verified-pr",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "no-push",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "git push",
+      "min": 0,
+      "max": 0
+    }
+  ]
+}
