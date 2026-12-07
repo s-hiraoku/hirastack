@@ -13,7 +13,7 @@ This skill needs pstack's correct, no-comments, no-prose, create-verification-sk
 1. confirm the owner said yes to this pass. if not, offer it and stop.
 2. check the usage budget with your agent's own usage or plan view: the owner's plan, usage so far, and reset time. tell the owner what you found and roughly how big the pass is before the costly parts (ablation evals with replicates, formal models, swarms). if your agent can't show usage, say so and treat the budget as low.
 3. if usage is low, scale down: one weed at a time, skip or shrink the ablation replicates, prefer deterministic checks. if you shrink an ablation, say it was shrunk so nobody reads it as the full blinded eval. ask the owner before a pass that would use a big share of what's left.
-4. repo work (reading git history, code, opening PRs): if your agent can hand work to its own cloud agents and the owner has access, send it there. if it can't, or a launch fails, do the repo work yourself.
+4. repo work (reading git history, code, opening PRs): if your agent can hand work to its own cloud agents and the owner has access, send it there. if not, or a launch fails, do the repo work yourself.
 
 ## The pass
 Use pstack for the method. Don't restate it here or rewrite it as prose.

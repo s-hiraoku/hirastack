@@ -15,14 +15,14 @@
     },
     {
       "path": "README.md",
-      "sha256": "f7b12789d72a568f7e2a4e4becb54ffa0e7bccb6d54ed9a0b4decaef119be679",
+      "sha256": "a2f2d654298879e37fee753f87593c16094fd2991ce330b6fffa5a2258c3962d",
       "role": "normative",
       "review": "reviewed",
       "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。"
     },
     {
       "path": "THIRD_PARTY.md",
-      "sha256": "82092b93f73b1e2a0256c263b457103498cf4a3dd7b2a7aeb1e0a587d3f762fa",
+      "sha256": "5bb3da24e69d24a27be398367636b1e1839617f5bc0474217e21c83bfc7e7edd",
       "role": "context",
       "review": "reviewed",
       "summary": "upstream revisionとMIT notice、翻案範囲、新規coordinatorを区別する出典台帳。 PR作成スキルが参照する上流の形式検証skillのrevisionとblob。 外部checkerのtla-tsの参照revision。 導入構成とsetup-hirastackの手順の参照元としてmattpocock/skillsのrevision・blob・MIT notice。 samwiseの本文が依頼者提供で上流未確認であること、agent固有機能の一般化、参照するpstack 6スキルのrevisionとblob。"
@@ -106,14 +106,14 @@
     },
     {
       "path": "skills/samwise-getting-started/SKILL.md",
-      "sha256": "ea17aa0b22f0a8e5f0c12d861a9758ebb8539619896f67eaf350c52f02cf50b2",
+      "sha256": "17ddb3f7b2f14939823664e5ac1c0c52f369b7af07773454f78c942fd8cfaaa0",
       "role": "normative",
       "review": "reviewed",
       "summary": "samwiseの初回設定workflow。対象リポジトリと週1回の声かけの曜日・時刻を一つずつ聞き、agentのmemory機能に保存し、agentのスケジュール機能で読み取り専用の声かけを登録する。承諾なしにpassを始めない。変更は既存の記録と予定をその場で更新する。"
     },
     {
       "path": "skills/samwise-gardening/SKILL.md",
-      "sha256": "4f004d5ed9ff0a3b17d9568e36fe7232064fee25e0d9b734b53f097991c98266",
+      "sha256": "98ded3a41318bfb0351d344370b687cd0dcdfa892be324b5fc1cc02d1e203e12",
       "role": "normative",
       "review": "reviewed",
       "summary": "samwiseの1リポジトリ1回のpass。承諾と使用量を先に確かめ、agent自身のクラウド委任が使えなければ自分で作業し、pstackの6スキルを名前で使って繰り返す間違いを規則にし、1件1PRでmergeしない。"

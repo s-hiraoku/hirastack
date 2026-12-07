@@ -156,7 +156,7 @@ hirastack が受け持つのは「設計の意図が、今のコードでも守�
 | --- | --- | --- |
 | setup-hirastack、create / maintain-design-verification、verify-design | Python 3.11 以上、Git、POSIX `ps`。plugin 以外で入れた場合は `uv` か `pipx` | 対象の実動検証に必要な runtime とサービス（契約に記載） |
 | open-verified-pr | Git、対象プロジェクトが PR 前に求めるチェック、push と PR 作成の権限 | 形式検証がある場合は pstack の statechart と create/maintain-formal-verification-skill（Claude Code では `claude plugin marketplace add cursor/plugins` → `claude plugin install pstack@cursor-plugins`）。TLA+ は Node（tla-ts）、statechart が Java TLC を使う版では Java |
-| samwise-getting-started、samwise-gardening | agent の memory 機能とスケジュール機能（無ければ、保存や週1回の声かけができないことを利用者に伝える）。gardening は pstack の correct、no-comments、no-prose、create-verification-skill、create-formal-verification-skill、poteto-mode（入れ方は open-verified-pr の行と同じ。no-prose は pstack 0.15.51 で確認、0.15.46 には無い） | agent の使用量の確認機能（無ければ残りが少ない前提で縮小する）、クラウドエージェントへの委任機能（無ければ自分で作業する） |
+| samwise-getting-started、samwise-gardening | agent の memory 機能とスケジュール機能（無ければ、保存や週1回の声かけができないことを利用者に伝える）。gardening は pstack の correct、no-comments、no-prose、create-verification-skill、create-formal-verification-skill、poteto-mode（入れ方は open-verified-pr の行と同じ。6つとも pstack 0.15.51 で確認） | agent の使用量の確認機能（無ければ残りが少ない前提で縮小する）、クラウドエージェントへの委任機能（無ければ自分で作業する） |
 
 汎用 CLI に追加の Python package は不要です。現在のプロセス管理は macOS/Linux 用で、自分の process group の終了を観測できる実行環境が必要です。観測が拒否された場合は成功とせず scratch を保持します。
 

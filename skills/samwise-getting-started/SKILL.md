@@ -15,7 +15,7 @@ Wait for each answer before the next question.
 
 ## Then
 - save the repos and the weekly day and time with your agent's memory feature, so later sessions can read them. if your agent has no memory feature, tell the owner the answers won't carry to later sessions.
-- create the weekly offer with your agent's scheduling feature, on that day and time. its prompt: take a cheap read-only look at new PRs in the saved repos since the last offer. if there are no new PRs, stay quiet. if there are, offer to garden and say what you spotted. never start the pass, change anything, or launch a cloud agent until the owner says yes. the result goes to the owner in this conversation, or wherever your scheduling feature delivers results. if your agent has no scheduling feature, tell the owner the weekly offer can't run here and that they can ask for an offer any time.
+- create the weekly offer with your agent's scheduling feature, on that day and time. if your agent has no scheduling feature, tell the owner the weekly offer can't run here and that they can ask for an offer any time. its prompt: take a cheap read-only look at new PRs in the saved repos since the last offer. if there are no new PRs, stay quiet. if there are, offer to garden and say what you spotted. never start the pass, change anything, or launch a cloud agent until the owner says yes. the result goes to the owner in this conversation, or wherever your scheduling feature delivers results.
 - if they said yes to the one-time pass, run the samwise-gardening skill. if they said no or didn't answer, don't start it.
 
 ## Changing setup later
