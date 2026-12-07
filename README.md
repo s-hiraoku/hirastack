@@ -186,10 +186,15 @@ python3 -m hirastack skills --root . --evals evals
 
 **2. 振る舞いの eval**（手元で実行。モデルを呼ぶので費用がかかる。ケースの形式は Claude Code 2.1.337 の読み込み規則で確認）
 
+CI では回しません。確かめたいときに、hirastack のルートで次を実行します。
+
 ```sh
-claude plugin eval . --scaffold --allow-tools Bash Write Edit --trust-plugin
-claude plugin eval . --scaffold --allow-tools Bash Write Edit --trust-plugin --tag verify-design  # 1スキルだけ
+evals/run.sh                                   # 全ケース
+evals/run.sh verify-design open-verified-pr    # 指定したスキルのケースだけ
+evals/run.sh verify-design -- --runs 1 --max-cost-usd 5   # -- の後は claude plugin eval にそのまま渡す
 ```
+
+`evals/run.sh` は先に静的検査を通し、知らないスキル名なら何も走らせずに止まります。中身は `claude plugin eval . --scaffold --allow-tools Bash Write Edit --trust-plugin --no-publish` です。
 
 各ケースは `evals/fixture.sh` が作る小さな注文受付プロジェクトの中で、利用者が打つような依頼を agent に渡し、スキルあり・なしで各 3 回走らせます。採点はファイルの有無やコマンドの実行回数のような機械判定と、モデルによる判定の組み合わせです。シェルを使うケースは sandbox が必要です（macOS は標準、Linux は bubblewrap と socat）。`--scaffold` は `evals/` のシェルスクリプトを自分の権限で実行し、`--trust-plugin` は初回の確認を省きます。中身を読んだこのリポジトリにだけ使ってください。結果は `evals/results/` に残り、Git には入りません。
 

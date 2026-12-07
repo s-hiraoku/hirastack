@@ -8,17 +8,17 @@
   "documents": [
     {
       "path": "AGENTS.md",
-      "sha256": "e767275eb755415ad34a2c36df830eb7cc535c5a638d5b8b03a95fc25fbe519b",
+      "sha256": "0beea1644ae3c7695dbc2edb33e255a0adc57c903e0f535b96f4c06d2f0dbfb4",
       "role": "normative",
       "review": "reviewed",
       "summary": "汎用/固有の分離（対象固有の資産は対象側に置きhirastackに入れない）、出典review、未解決保持、検証資産だけの保守と明示的公開権限。 plugin manifestの全skill列挙とversion同時更新。 全スキルにJSONのevalケースを置き、静的検査を通し、振る舞いの変更後はclaude plugin evalのscoreを報告する。"
     },
     {
       "path": "README.md",
-      "sha256": "ca32a2a0b7c7db3ec7e3840c5ce5a963390d367a3b9ad6cf467193b6e194d14c",
+      "sha256": "551251e1ddeb84533c26a7f99c377760ceb46c62312bcb24a96df34bf411ab97",
       "role": "normative",
       "review": "reviewed",
-      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、9ケースの確認内容を表にする。"
+      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、9ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。"
     },
     {
       "path": "THIRD_PARTY.md",
@@ -232,7 +232,7 @@
           "path": "AGENTS.md",
           "start": 12,
           "end": 13,
-          "excerpt_sha256": "bc2aa19e9f64b9d14fab95df5d5fc3c551cc58394d9211bc1ff02e3b4079c1c9"
+          "excerpt_sha256": "d8bd436b4b3a0b66ae345af900f0e3f7bf60d428b11ce316f777b5b1f4cdad3e"
         }
       ],
       "checks": [
