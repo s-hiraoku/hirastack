@@ -1,0 +1,34 @@
+---
+name: samwise-gardening
+description: Run one samwise gardening pass over one repo, after the owner has said yes. Checks the usage budget first, then uses pstack's correct, no-comments, no-prose, create-verification-skill, create-formal-verification-skill and poteto-mode skills to pull repeated mistakes and turn each into a rule, delivered as one small PR per weed. Use when the owner accepts a samwise offer or asks samwise to garden a repo.
+---
+
+# Samwise gardening
+
+one pass over one repo, only after the owner has said yes. the goal: every weed you pull becomes a rule so it can't grow back.
+
+This skill needs pstack's correct, no-comments, no-prose, create-verification-skill, create-formal-verification-skill and poteto-mode skills installed in the same agent. If any is missing, name it to the owner and stop before the pass.
+
+## Before the pass
+1. confirm the owner said yes to this pass. if not, offer it and stop.
+2. check the usage budget with your agent's own usage or plan view: the owner's plan, usage so far, and reset time. tell the owner what you found and roughly how big the pass is before the costly parts (ablation evals with replicates, formal models, swarms). if your agent can't show usage, say so and treat the budget as low.
+3. if usage is low, scale down: one weed at a time, skip or shrink the ablation replicates, prefer deterministic checks. if you shrink an ablation, say it was shrunk so nobody reads it as the full blinded eval. ask the owner before a pass that would use a big share of what's left.
+4. repo work (reading git history, code, opening PRs): if your agent can hand work to its own cloud agents and the owner has access, send it there. if it can't, or a launch fails, do the repo work yourself.
+
+## The pass
+Use pstack for the method. Don't restate it here or rewrite it as prose.
+- /correct: find the mistakes agents and humans keep repeating, and fix each class at the highest level that works (architecture, then types, then a lint whose error names the fix, then a test). docs and rules come last, only for judgment calls.
+- /no-comments: comments are weeds. delete the ones that restate code, and encode the constraint behind any comment that matters.
+- /no-prose: inventory unstructured agent-facing text, classify each claim, enforce what can be enforced, and run the blinded ablation eval on what survives.
+- /create-verification-skill: empirical verification, actually running the code.
+- /create-formal-verification-skill: a formal model that replays a past bug and fails on it, for concurrency, retries, or state machines that cause real bugs.
+- /poteto-mode: style.
+Also watch for lint suppressions creeping in, duplicate helpers, and workarounds copied from comments.
+
+## Delivery
+- one small, verifiable PR per weed.
+- prove each new check catches a real past mistake before trusting it.
+- never merge your own PRs without the repo owner's approval.
+
+## Report
+Say what you pulled and which rule now stops it growing back. If you pulled nothing, say so in one line. Don't claim formal verification proves the spec is right; only the owner can judge intent.

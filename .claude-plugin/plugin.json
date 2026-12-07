@@ -22,6 +22,8 @@
     "./skills/create-design-verification",
     "./skills/maintain-design-verification",
     "./skills/verify-design",
-    "./skills/open-verified-pr"
+    "./skills/open-verified-pr",
+    "./skills/samwise-getting-started",
+    "./skills/samwise-gardening"
   ]
 }
