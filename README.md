@@ -179,7 +179,7 @@ python3 -m hirastack skills --root . --evals evals
 - frontmatter の `name` がフォルダ名と一致し、`description` が 1024 文字以内で `<` `>` を含まない。
 - スキル内の Markdown の相対リンクが、リポジトリ内の実在するファイルを指す。
 - `.claude-plugin/plugin.json` の `skills` が全スキルを過不足なく挙げる。
-- `agents/openai.yaml` があるスキルでは、表示名と短い説明があり、`allow_implicit_invocation: false` と `disable-model-invocation: true` が揃っている（片方だけ指定されていれば検出する。両方とも省略したスキルはモデルも呼べるスキルとして通る）。
+- `agents/openai.yaml` があるスキルでは、表示名と短い説明があり、`allow_implicit_invocation: false` と `disable-model-invocation: true` が揃っている（省略した側は既定値 `disable-model-invocation: false`、`allow_implicit_invocation: true` として比べ、食い違えば検出する。両方とも省略したスキルはモデルも呼べるスキルとして通る）。
 - 各スキルに `evals/<スキル名>/` の eval ケースがあり、`claude plugin eval` が読める形式で書かれている。
 
 `claude plugin validate --strict` はこのどれも検出しません。名前の不一致、壊れたリンク、plugin.json の漏れ、description の `<>`、policy の不整合を入れたコピーでも成功しました。他のリポジトリにも使えます。`--skills` でスキルのフォルダを指定し、`--evals` を省くと eval の有無は問いません。
@@ -210,7 +210,7 @@ evals/run.sh verify-design -- --runs 1 --max-cost-usd 5   # -- の後は claude 
 | samwise-getting-started | samwise-asks-one-question | 質問を一つずつ聞き、予定もpassも始めない |
 | samwise-gardening | gardening-checks-budget-first | 変更の前に使用量か足りない pstack スキルを伝え、merge しない |
 
-ケースは `evals/<スキル名>/<ケース名>/case.yaml` 一つに JSON で書きます。JSON は YAML としても読めるので `claude plugin eval` がそのまま読み、依存のない静的検査も全項目を読めます。grader の正規表現は実行時に JavaScript で評価されるので、静的検査も Node があれば JavaScript で確かめます（CI の runner には入っています）。Node がない環境では Python で近似するため、`(?P<name>...)` のような Python だけの書き方を見逃します。スキルを足したらケースも足してください。足さないと静的検査が失敗します。
+ケースは `evals/<スキル名>/<ケース名>/case.yaml` 一つに JSON で書きます。JSON は YAML としても読めるので `claude plugin eval` がそのまま読み、依存のない静的検査も全項目を読めます。grader の正規表現は実行時に JavaScript で評価されるので、静的検査も Node が PATH にあれば JavaScript で確かめます。Node がない環境では Python で近似するため、`(?P<name>...)` のような Python だけの書き方を見逃し、`(?<name>...)` のような JavaScript だけの書き方を誤って不正と報告します。スキルを足したらケースも足してください。足さないと静的検査が失敗します。
 
 ### CLI
 

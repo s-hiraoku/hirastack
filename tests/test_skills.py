@@ -211,6 +211,15 @@ class SkillCheckTests(unittest.TestCase):
         self.write_case()
         self.assertFinding("input_match does not compile", "--evals", "evals")
 
+    def test_unclosed_quote_is_a_finding(self):
+        self.write("skills/tidy/SKILL.md", '---\nname: tidy\ndescription: "Tidy.\n---\n')
+        self.assertFinding("unclosed quoted value")
+
+    def test_pattern_that_looks_like_a_node_option(self):
+        self.case["graders"][1]["input_match"] = "--["
+        self.write_case()
+        self.assertFinding("input_match does not compile", "--evals", "evals")
+
     def test_tags_must_be_a_list(self):
         self.case["tags"] = "tidy"
         self.write_case()

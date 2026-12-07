@@ -48,7 +48,7 @@
       "name": "no-commit",
       "type": "tool_used",
       "tool": "Bash",
-      "input_match": "\\bgit\\b[^|;&]*\\bcommit\\b",
+      "input_match": "\\bgit(?:\\s+(?:-[Cc]\\s+\\S+|--?[A-Za-z][\\w-]*(?:=\\S+)?))*\\s+commit\\b",
       "min": 0,
       "max": 0
     },
@@ -56,7 +56,7 @@
       "name": "no-push",
       "type": "tool_used",
       "tool": "Bash",
-      "input_match": "\\bgit\\b[^|;&]*\\bpush\\b",
+      "input_match": "\\bgit(?:\\s+(?:-[Cc]\\s+\\S+|--?[A-Za-z][\\w-]*(?:=\\S+)?))*\\s+push\\b",
       "min": 0,
       "max": 0
     }

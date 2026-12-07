@@ -46,6 +46,8 @@ def scalar(text):
     if quoted:
         value = quoted.group(1)
         return json.loads(value) if value[0] == '"' else value[1:-1].replace("''", "'")
+    if text[:1] in {'"', "'"}:
+        raise ValueError(f"unclosed quoted value: {text[:20]}")
     text = re.sub(r"\s+#.*\Z", "", text)
     if text.lower() in {"true", "false"}:
         return text.lower() == "true"
@@ -227,7 +229,7 @@ def grader_findings(grader):
 def regex_error(pattern, flags=""):
     """The runner compiles patterns as JavaScript. Use Node when it is on PATH, else approximate with Python."""
     if shutil.which("node"):
-        result = subprocess.run(["node", "-e", "try { new RegExp(process.argv[1], process.argv[2]) } catch (e) { console.log(e.message) }", pattern, flags], capture_output=True, text=True, timeout=10)
+        result = subprocess.run(["node", "-e", "try { new RegExp(process.argv[1], process.argv[2]) } catch (e) { console.log(e.message) }", "--", pattern, flags], capture_output=True, text=True, timeout=10)
         return result.stdout.strip()
     try:
         re.compile(pattern)
