@@ -40,10 +40,10 @@ class Unread(str):
 
 def scalar(text):
     text = text.strip()
-    if text.startswith('"'):
-        return json.loads(text)
-    if text.startswith("'") and text.endswith("'") and len(text) > 1:
-        return text[1:-1].replace("''", "'")
+    quoted = re.fullmatch(r"""("(?:[^"\\]|\\.)*"|'(?:[^']|'')*')(?:\s+#.*)?""", text)
+    if quoted:
+        value = quoted.group(1)
+        return json.loads(value) if value[0] == '"' else value[1:-1].replace("''", "'")
     text = re.sub(r"\s+#.*\Z", "", text)
     if text.lower() in {"true", "false"}:
         return text.lower() == "true"
@@ -174,8 +174,11 @@ def check_manifest(root, skills_dir, names):
         listed = json.loads(manifest.read_text()).get("skills")
     except (ValueError, AttributeError) as error:
         return [f"plugin.json is not a JSON object: {error}"]
-    if listed is None or isinstance(listed, str):
-        return []  # absent or a folder: the agent loads every skill in it
+    if listed is None:
+        return []  # the agent loads every skill in skills/
+    if isinstance(listed, str):
+        folder = (root / listed).resolve()
+        return [] if folder == skills_dir.resolve() else [f"plugin.json skills folder {listed} is not {skills_dir.relative_to(root)}/, which holds the skills"]
     if not isinstance(listed, list) or not all(isinstance(entry, str) for entry in listed):
         return ["plugin.json skills must be a folder path or a list of paths"]
     findings = []
@@ -265,7 +268,7 @@ def check_case(directory, skill):
     if not isinstance(graders, list) or not graders:
         return findings + ["graders must be a nonempty list"]
     names = [g.get("name") for g in graders if isinstance(g, dict)]
-    if len(names) != len(graders) or len(set(names)) != len(names) or not all(isinstance(n, str) and n for n in names):
+    if len(names) != len(graders) or not all(isinstance(n, str) and n for n in names) or len(set(names)) != len(names):
         findings.append("every grader needs a unique name")
     for grader in graders:
         if isinstance(grader, dict):

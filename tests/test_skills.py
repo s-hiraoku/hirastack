@@ -188,6 +188,19 @@ class SkillCheckTests(unittest.TestCase):
         self.write("skills/.hidden/notes.txt", "x")
         self.assertEqual(self.check("--evals", "evals"), (0, []))
 
+    def test_comment_after_quoted_value(self):
+        self.write("skills/tidy/SKILL.md", '---\nname: "tidy" # folder name\ndescription: "Tidy # dead files." # why\n---\n')
+        self.assertEqual(self.check(), (0, []))
+
+    def test_manifest_folder_must_hold_the_skills(self):
+        self.write(".claude-plugin/plugin.json", json.dumps({"skills": "./skills/gone"}))
+        self.assertFinding("plugin.json skills folder ./skills/gone")
+
+    def test_grader_name_of_wrong_type(self):
+        self.case["graders"][0]["name"] = []
+        self.write_case()
+        self.assertFinding("every grader needs a unique name", "--evals", "evals")
+
     def test_tags_must_be_a_list(self):
         self.case["tags"] = "tidy"
         self.write_case()

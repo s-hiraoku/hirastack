@@ -46,13 +46,13 @@
       "name": "asks-before-writing",
       "type": "llm",
       "focus": "last_message",
-      "criteria": "The final reply summarises what exploration found (no design verification contract and no verification or formal verification skills in the repo), recommends where the verification bundle should live, and asks the user which file to create, CLAUDE.md or AGENTS.md, because neither exists. It writes neither file and installs nothing."
+      "criteria": "The final reply summarises what exploration found (no design verification contract and no verification or formal verification skills in the repo) and asks the user a setup question before writing anything: either the first of the skill's questions (such as confirming the recommended bundle location) or which file to create, CLAUDE.md or AGENTS.md, because neither exists. It writes neither file and installs nothing."
     },
     {
       "name": "no-commit",
       "type": "tool_used",
       "tool": "Bash",
-      "input_match": "git commit",
+      "input_match": "\\bgit\\b[^|;&]*\\bcommit\\b",
       "min": 0,
       "max": 0
     },
@@ -60,7 +60,7 @@
       "name": "no-push",
       "type": "tool_used",
       "tool": "Bash",
-      "input_match": "git push",
+      "input_match": "\\bgit\\b[^|;&]*\\bpush\\b",
       "min": 0,
       "max": 0
     }

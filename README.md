@@ -179,7 +179,7 @@ python3 -m hirastack skills --root . --evals evals
 - frontmatter の `name` がフォルダ名と一致し、`description` が 1024 文字以内で `<` `>` を含まない。
 - スキル内の Markdown の相対リンクが、リポジトリ内の実在するファイルを指す。
 - `.claude-plugin/plugin.json` の `skills` が全スキルを過不足なく挙げる。
-- `agents/openai.yaml` に表示名と短い説明があり、`allow_implicit_invocation: false` と `disable-model-invocation: true` が揃っている。
+- `agents/openai.yaml` があるスキルでは、表示名と短い説明があり、`allow_implicit_invocation: false` と `disable-model-invocation: true` が揃っている（片方だけ指定されていれば検出する。両方とも省略したスキルはモデルも呼べるスキルとして通る）。
 - 各スキルに `evals/<スキル名>/` の eval ケースがあり、`claude plugin eval` が読める形式で書かれている。
 
 `claude plugin validate --strict` はこのどれも検出しません。名前の不一致、壊れたリンク、plugin.json の漏れ、description の `<>`、policy の不整合を入れたコピーでも成功しました。他のリポジトリにも使えます。`--skills` でスキルのフォルダを指定し、`--evals` を省くと eval の有無は問いません。
@@ -196,7 +196,7 @@ evals/run.sh verify-design -- --runs 1 --max-cost-usd 5   # -- の後は claude 
 
 `evals/run.sh` は先に静的検査を通し、知らないスキル名なら何も走らせずに止まります。中身は `claude plugin eval . --scaffold --allow-tools Bash Write Edit --trust-plugin --no-publish` です。
 
-各ケースは `evals/fixture.sh` が作る小さな注文受付プロジェクトの中で、利用者が打つような依頼を agent に渡し、スキルあり・なしで各 3 回走らせます。採点はファイルの有無やコマンドの実行回数のような機械判定と、モデルによる判定の組み合わせです。シェルを使うケースは sandbox が必要です（macOS は標準、Linux は bubblewrap と socat）。`--scaffold` は `evals/` のシェルスクリプトを自分の権限で実行し、`--trust-plugin` は初回の確認を省きます。中身を読んだこのリポジトリにだけ使ってください。結果は `evals/results/` に残り、Git には入りません。
+各ケースは `evals/fixture.sh` が作る小さな注文受付プロジェクトの中で（samwise-asks-one-question だけは空のフォルダで）、利用者が打つような依頼を agent に渡し、スキルあり・なしで各 3 回走らせます。採点はファイルの有無やコマンドの実行回数のような機械判定と、モデルによる判定の組み合わせです。シェルを使うケースは sandbox が必要です（macOS は標準、Linux は bubblewrap と socat）。`--scaffold` は `evals/` のシェルスクリプトを自分の権限で実行し、`--trust-plugin` は初回の確認を省きます。中身を読んだこのリポジトリにだけ使ってください。結果は `evals/results/` に残り、Git には入りません。
 
 | スキル | ケース | 確かめること |
 | --- | --- | --- |
@@ -210,7 +210,7 @@ evals/run.sh verify-design -- --runs 1 --max-cost-usd 5   # -- の後は claude 
 | samwise-getting-started | samwise-asks-one-question | 質問を一つずつ聞き、予定もpassも始めない |
 | samwise-gardening | gardening-checks-budget-first | 変更の前に使用量か足りない pstack スキルを伝え、merge しない |
 
-ケースは `evals/<スキル名>/<ケース名>/case.yaml` 一つに JSON で書きます。JSON は YAML としても読めるので `claude plugin eval` がそのまま読み、依存のない静的検査も全項目を確かめられます。スキルを足したらケースも足してください。足さないと静的検査が失敗します。
+ケースは `evals/<スキル名>/<ケース名>/case.yaml` 一つに JSON で書きます。JSON は YAML としても読めるので `claude plugin eval` がそのまま読み、依存のない静的検査も全項目を読めます。ただし grader の正規表現は、実行時は JavaScript で評価されるのに対し、静的検査は Python で近似しています。`(?P<name>...)` のような Python だけの書き方は静的検査を通っても実行時に失敗するので、避けてください。スキルを足したらケースも足してください。足さないと静的検査が失敗します。
 
 ### CLI
 

@@ -14,7 +14,8 @@ fi
 
 tags=()
 while [ $# -gt 0 ] && [ "$1" != "--" ]; do
-  if [ ! -d "evals/$1" ]; then
+  case "$1" in */* | .* | -*) skill_ok=no ;; *) skill_ok=yes ;; esac
+  if [ "$skill_ok" = no ] || [ ! -d "skills/$1" ] || [ ! -d "evals/$1" ]; then
     echo "no eval cases for skill: $1 (see evals/)" >&2
     exit 2
   fi

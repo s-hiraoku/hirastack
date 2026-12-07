@@ -15,7 +15,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "551251e1ddeb84533c26a7f99c377760ceb46c62312bcb24a96df34bf411ab97",
+      "sha256": "d324beba0e269249e617d0b27a3830793b6e01f319308e29340e4e9775696c53",
       "role": "normative",
       "review": "reviewed",
       "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、9ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。"
