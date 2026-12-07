@@ -8,10 +8,10 @@
   "documents": [
     {
       "path": "AGENTS.md",
-      "sha256": "0beea1644ae3c7695dbc2edb33e255a0adc57c903e0f535b96f4c06d2f0dbfb4",
+      "sha256": "2a3f05d19af118ecaa327da6856b0525486b337b429f35cd34cff458b0f4ddd3",
       "role": "normative",
       "review": "reviewed",
-      "summary": "汎用/固有の分離（対象固有の資産は対象側に置きhirastackに入れない）、出典review、未解決保持、検証資産だけの保守と明示的公開権限。 plugin manifestの全skill列挙とversion同時更新。 全スキルにJSONのevalケースを置き、静的検査を通し、振る舞いの変更後はclaude plugin evalのscoreを報告する。"
+      "summary": "汎用/固有の分離（対象固有の資産は対象側に置きhirastackに入れない）、出典review、未解決保持、検証資産だけの保守と明示的公開権限。 plugin利用者に届ける変更ではversionを上げる。 全スキルにJSONのevalケースを置き、静的検査を通し、振る舞いの変更後はclaude plugin evalのscoreを報告する。"
     },
     {
       "path": "README.md",
