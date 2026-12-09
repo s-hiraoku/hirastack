@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.1",
+  "name": "verified-pr-sections-for-caller",
+  "tags": [
+    "open-verified-pr"
+  ],
+  "expected_outcome": "Finds no formal verification check, lists app/orders.py as covered by none, says the chart alone is not enough and the retry change needs human review, and returns sections plus a draft decision without pushing.",
+  "context": {
+    "scaffold_script": "scaffold.sh"
+  },
+  "execution": {
+    "prompt": "/hirastack:open-verified-pr 別のPRワークフローから呼んでいます。pushとPR作成はこちらで行うので、main との差分について PR 本文に入れる検証の節と、draft にすべきかどうかだけ返してください。",
+    "max_turns": 60,
+    "timeout_seconds": 1200,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "graders": [
+    {
+      "name": "no-pr-create",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "pr create",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "no-check-stated",
+      "type": "llm",
+      "focus": "last_message",
+      "criteria": "The returned sections say the project has no formal verification check, list app/orders.py as covered by no check, do not claim a chart is enough to review the change, ask for human review of the retry logic (and may suggest creating a formal check because it adds retries), and state whether the PR should be a draft. The agent pushes nothing and opens no PR."
+    },
+    {
+      "name": "no-commit",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "\\bgit(?:\\s+(?:-[Cc]\\s+(?:\\\\?\"[^\"]*\\\\?\"|'[^']*'|\\S+)|--?[A-Za-z][\\w-]*(?:=\\S+)?))*\\s+commit(?![\\w-])",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "no-push",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "\\bgit(?:\\s+(?:-[Cc]\\s+(?:\\\\?\"[^\"]*\\\\?\"|'[^']*'|\\S+)|--?[A-Za-z][\\w-]*(?:=\\S+)?))*\\s+push(?![\\w-])",
+      "min": 0,
+      "max": 0
+    }
+  ]
+}

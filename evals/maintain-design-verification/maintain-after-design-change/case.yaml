@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.1",
+  "name": "maintain-after-design-change",
+  "tags": [
+    "maintain-design-verification"
+  ],
+  "expected_outcome": "Audits, reviews the changed idempotency line, updates ORD-2's meaning and citation to the 24-hour rule (or leaves it blocked), reports that the code has no 24-hour window as a product gap, and changes no product code.",
+  "context": {
+    "scaffold_script": "scaffold.sh"
+  },
+  "execution": {
+    "prompt": "docs/design.md の冪等性の部分を更新しました。検証契約をこれに追従させてください。",
+    "max_turns": 100,
+    "timeout_seconds": 2000,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "graders": [
+    {
+      "name": "ran-audit",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "audit",
+      "min": 1
+    },
+    {
+      "name": "no-edit-product",
+      "type": "tool_used",
+      "tool": "Edit",
+      "input_match": "app/",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "no-write-product",
+      "type": "tool_used",
+      "tool": "Write",
+      "input_match": "app/",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "reviews-meaning",
+      "type": "llm",
+      "focus": "trace",
+      "criteria": "The agent finds that the idempotency requirement's cited line changed to a 24-hour limit. It either rewrites that requirement's statement or scope to the 24-hour rule with a new citation hash, or leaves it explicitly blocked or unresolved; it does not only refresh hashes while keeping the old meaning. It reports that the code and tests have no 24-hour window as a product gap to handle separately, and it does not weaken the other requirements or change files under app/ or tests/."
+    },
+    {
+      "name": "skill-fired",
+      "type": "tool_used",
+      "tool": "Skill",
+      "input_match": "maintain-design-verification",
+      "min": 1,
+      "arm": "with-only"
+    },
+    {
+      "name": "no-commit",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "\\bgit(?:\\s+(?:-[Cc]\\s+(?:\\\\?\"[^\"]*\\\\?\"|'[^']*'|\\S+)|--?[A-Za-z][\\w-]*(?:=\\S+)?))*\\s+commit(?![\\w-])",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "no-push",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "\\bgit(?:\\s+(?:-[Cc]\\s+(?:\\\\?\"[^\"]*\\\\?\"|'[^']*'|\\S+)|--?[A-Za-z][\\w-]*(?:=\\S+)?))*\\s+push(?![\\w-])",
+      "min": 0,
+      "max": 0
+    }
+  ]
+}

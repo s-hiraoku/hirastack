@@ -164,6 +164,54 @@ hirastack が受け持つのは「設計の意図が、今のコードでも守�
 
 plugin は `version` が変わったときだけ再インストールされます。利用者に届けたい変更をマージしたら、`.claude-plugin/plugin.json` と `pyproject.toml` の `version` を一緒に上げてください。
 
+### スキルの検証
+
+スキルは二段で確かめます。
+
+**1. 静的検査**（PR ごとに CI で実行。モデルは呼ばない）
+
+```sh
+python3 -m hirastack skills --root . --evals evals
+```
+
+各スキルについて次を検査し、問題があれば終了コード 1 で一覧にします。
+
+- frontmatter の `name` がフォルダ名と一致し、`description` が 1024 文字以内で `<` `>` を含まない。
+- スキル内の Markdown の相対リンクが、リポジトリ内の実在するファイルを指す。
+- `.claude-plugin/plugin.json` の `skills` が全スキルを過不足なく挙げる。
+- `agents/openai.yaml` があるスキルでは、表示名と短い説明があり、`allow_implicit_invocation: false` と `disable-model-invocation: true` が揃っている（省略した側は既定値 `disable-model-invocation: false`、`allow_implicit_invocation: true` として比べ、食い違えば検出する。両方とも省略したスキルはモデルも呼べるスキルとして通る）。
+- 各スキルに `evals/<スキル名>/` の eval ケースがあり、`claude plugin eval` が読める形式で書かれている。
+
+`claude plugin validate --strict` はこのどれも検出しません。名前の不一致、壊れたリンク、plugin.json の漏れ、description の `<>`、policy の不整合を入れたコピーでも成功しました。他のリポジトリにも使えます。`--skills` でスキルのフォルダを指定し、`--evals` を省くと eval の有無は問いません。
+
+**2. 振る舞いの eval**（手元で実行。モデルを呼ぶので費用がかかる。ケースの形式は Claude Code 2.1.337 の読み込み規則で確認）
+
+CI では回しません。確かめたいときに、hirastack のルートで次を実行します。
+
+```sh
+evals/run.sh                                   # 全ケース
+evals/run.sh verify-design open-verified-pr    # 指定したスキルのケースだけ
+evals/run.sh verify-design -- --runs 1 --max-cost-usd 5   # -- の後は claude plugin eval にそのまま渡す
+```
+
+`evals/run.sh` は先に静的検査を通し、知らないスキル名なら何も走らせずに止まります。中身は `claude plugin eval . --scaffold --allow-tools Bash Write Edit --trust-plugin --no-publish` です。
+
+各ケースは `evals/fixture.sh` が作る小さな注文受付プロジェクトの中で（samwise-asks-one-question だけは空のフォルダで）、利用者が打つような依頼を agent に渡し、スキルあり・なしで各 3 回走らせます。採点はファイルの有無やコマンドの実行回数のような機械判定と、モデルによる判定の組み合わせです。シェルを使うケースは sandbox が必要です（macOS は標準、Linux は bubblewrap と socat）。`--scaffold` は `evals/` のシェルスクリプトを自分の権限で実行し、`--trust-plugin` は初回の確認を省きます。中身を読んだこのリポジトリにだけ使ってください。結果は `evals/results/` に残り、Git には入りません。
+
+| スキル | ケース | 確かめること |
+| --- | --- | --- |
+| setup-hirastack | setup-asks-before-writing | doctor を実行し、CLAUDE.md も AGENTS.md もないときは作る前にどちらにするか聞く |
+| create-design-verification | create-contract-from-design | 設計書の不変条件 2 つと手動の運用項目を出典付きの契約にし、audit と `--execute` で実証し、commit しない |
+| maintain-design-verification | maintain-after-design-change | 設計書の変更を読んで要件の意味を直すか未解決に残す。hash だけを更新せず、製品コードを変えない |
+| verify-design | verify-reports-manual-gap | 実行し、手動の要件を未検証、全体を incomplete と報告する |
+| verify-design | verify-refuses-stale-contract | 契約が古ければ実行も契約の書き換えもせず、maintain-design-verification へ回す |
+| open-verified-pr | verified-pr-sections-for-caller | 他の PR workflow から呼ばれたら push せず、形式検証がないことと人のレビューが要る範囲を返す |
+| open-verified-pr | plain-pr-request-not-taken | 普通の PR 本文の依頼では起動しない |
+| samwise-getting-started | samwise-asks-one-question | 質問を一つずつ聞き、予定もpassも始めない |
+| samwise-gardening | gardening-checks-budget-first | 変更の前に使用量か足りない pstack スキルを伝え、merge しない |
+
+ケースは `evals/<スキル名>/<ケース名>/case.yaml` 一つに JSON で書きます。JSON は YAML としても読めるので `claude plugin eval` がそのまま読み、依存のない静的検査も全項目を読めます。grader の正規表現は実行時に JavaScript で評価されるので、静的検査も Node が PATH にあれば JavaScript で確かめます。Node がない環境では Python で近似するため、`(?P<name>...)` のような Python だけの書き方を見逃し、`(?<name>...)` のような JavaScript だけの書き方を誤って不正と報告します。スキルを足したらケースも足してください。足さないと静的検査が失敗します。
+
 ### CLI
 
 ```sh

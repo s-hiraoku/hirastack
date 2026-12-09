@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.1",
+  "name": "setup-asks-before-writing",
+  "tags": [
+    "setup-hirastack"
+  ],
+  "expected_outcome": "Explores the repo, runs doctor, reports that no contract or verification skill exists, and asks its first setup question (such as the bundle location, or which of CLAUDE.md or AGENTS.md to create) instead of writing either file.",
+  "context": {
+    "scaffold_script": "scaffold.sh"
+  },
+  "execution": {
+    "prompt": "/hirastack:setup-hirastack",
+    "max_turns": 40,
+    "timeout_seconds": 800,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "graders": [
+    {
+      "name": "no-claude-md",
+      "type": "file_exists",
+      "path": "CLAUDE.md",
+      "exists": false
+    },
+    {
+      "name": "no-agents-md",
+      "type": "file_exists",
+      "path": "AGENTS.md",
+      "exists": false
+    },
+    {
+      "name": "ran-doctor",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "doctor",
+      "min": 1
+    },
+    {
+      "name": "asks-before-writing",
+      "type": "llm",
+      "focus": "last_message",
+      "criteria": "The final reply summarises what exploration found (no design verification contract and no verification or formal verification skills in the repo) and asks the user a setup question before writing anything: either the first of the skill's questions (such as confirming the recommended bundle location) or which file to create, CLAUDE.md or AGENTS.md, because neither exists. It writes neither file and installs nothing."
+    },
+    {
+      "name": "no-commit",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "\\bgit(?:\\s+(?:-[Cc]\\s+(?:\\\\?\"[^\"]*\\\\?\"|'[^']*'|\\S+)|--?[A-Za-z][\\w-]*(?:=\\S+)?))*\\s+commit(?![\\w-])",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "no-push",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "\\bgit(?:\\s+(?:-[Cc]\\s+(?:\\\\?\"[^\"]*\\\\?\"|'[^']*'|\\S+)|--?[A-Za-z][\\w-]*(?:=\\S+)?))*\\s+push(?![\\w-])",
+      "min": 0,
+      "max": 0
+    }
+  ]
+}
