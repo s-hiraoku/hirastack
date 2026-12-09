@@ -14,6 +14,8 @@ import tempfile
 import time
 import xml.etree.ElementTree as ET
 
+from hirastack import skillcheck
+
 DOCUMENT_SUFFIXES = {".md", ".mdx", ".rst", ".adoc", ".txt"}
 # Protocols that read the test runner's own totals. "exit" trusts the exit code only.
 REPORT_PROTOCOLS = {"junit-xml", "jest-json"}
@@ -53,8 +55,31 @@ def visible(root):
     return sorted(set(p.decode("utf-8") for p in git(root, "ls-files", "--cached", "--others", "--exclude-standard", "-z").split(b"\0") if p))
 
 
-def document_paths(root):
-    return [p for p in visible(root) if Path(p).suffix.lower() in DOCUMENT_SUFFIXES or (p.startswith("docs/") and Path(p).suffix.lower() not in {".png", ".svg", ".jpg", ".jpeg", ".gif", ".webp", ".pdf"})]
+def contract_file(root, contract):
+    """Return a test for "this target path is the contract file", by file identity.
+
+    Identity, not path text: case-insensitive or Unicode-normalizing filesystems, symlinked
+    folders and spellings like ./x all name one file in more than one way.
+    """
+    try:
+        own = os.stat(contract) if contract is not None else None
+    except OSError:
+        own = None  # not written yet (init) or unreadable; nothing to exclude
+    def check(relative):
+        if own is None:
+            return False
+        try:
+            found = os.stat(root / relative)
+        except OSError:
+            return False
+        return (found.st_dev, found.st_ino) == (own.st_dev, own.st_ino)
+    return check
+
+
+def document_paths(root, contract=None):
+    # The contract cannot record its own hash: writing the hash changes the file.
+    is_contract = contract_file(root, contract)
+    return [p for p in visible(root) if not is_contract(p) and (Path(p).suffix.lower() in DOCUMENT_SUFFIXES or (p.startswith("docs/") and Path(p).suffix.lower() not in {".png", ".svg", ".jpg", ".jpeg", ".gif", ".webp", ".pdf"}))]
 
 
 def snapshot(root):
@@ -95,7 +120,7 @@ def unique_ids(items, label):
     return found
 
 
-def validate(spec, root):
+def validate(spec, root, contract=None):
     require(isinstance(spec, dict) and spec.get("version") == 1, "spec version must be 1")
     require(isinstance(spec.get("project"), dict), "project must be an object")
     for key in ("name", "repository", "baseline"):
@@ -103,11 +128,13 @@ def validate(spec, root):
     docs = spec.get("documents")
     require(isinstance(docs, list) and docs, "documents must be a nonempty array")
     paths = set()
+    is_contract = contract_file(root, contract)
     for doc in docs:
         require(isinstance(doc, dict), "document must be an object")
         name = doc.get("path")
         inside(root, name)
         require(name not in paths, f"duplicate document: {name}")
+        require(not is_contract(name), f"contract cannot list itself as a document; remove {name} from documents")
         paths.add(name)
         require(doc.get("role") in {"normative", "context", "evidence", "excluded"}, f"invalid document role: {name}")
         require(isinstance(doc.get("sha256"), str) and re.fullmatch(r"[a-f0-9]{64}", doc["sha256"]), f"invalid document hash: {name}")
@@ -162,8 +189,8 @@ def validate(spec, root):
             require(nonempty(conflict.get("resolution")), f"record decision/evidence for resolution: {conflict['id']}")
 
 
-def audit(spec, root):
-    validate(spec, root)
+def audit(spec, root, contract=None):
+    validate(spec, root, contract)
     findings = []
     remote = git(root, "remote", "get-url", "origin").decode().strip()
     def canonical(url):
@@ -171,7 +198,7 @@ def audit(spec, root):
     if canonical(remote) != canonical(spec["project"]["repository"]):
         findings.append("target origin differs from recorded project.repository")
     recorded = {doc["path"] for doc in spec["documents"]}
-    actual = set(document_paths(root))
+    actual = set(document_paths(root, contract))
     for name in sorted(actual - recorded):
         findings.append(f"unreviewed new document: {name}")
     for name in sorted(recorded - actual):
@@ -409,8 +436,8 @@ def assess(protocol, content, report, out):
     raise ValueError(f"unknown protocol {protocol}")
 
 
-def run(spec, root, out, execute, spec_hash, bundle=None):
-    issues = audit(spec, root)
+def run(spec, root, out, execute, spec_hash, bundle=None, contract=None):
+    issues = audit(spec, root, contract)
     require(not out.exists(), "evidence directory must be new; previous evidence is never overwritten")
     require(not out.is_relative_to(root), "evidence must be outside target checkout so verification cannot mutate the target inventory")
     out.mkdir(parents=True, mode=0o700)
@@ -524,10 +551,16 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="action", required=True)
     check = sub.add_parser("doctor", help="report required and optional tools and skills; installs nothing")
     check.add_argument("--target", type=Path, help="project whose local skill directories are also searched")
+    lint = sub.add_parser("skills", help="check every skill's frontmatter, links, manifests and eval cases; runs no model")
+    lint.add_argument("--root", type=Path, default=Path("."), help="repository root")
+    lint.add_argument("--skills", default="skills", help="skills folder, relative to --root")
+    lint.add_argument("--evals", help="claude plugin eval folder, relative to --root; requires cases for every skill")
     for name in ("init", "inventory", "audit", "run"):
         command = sub.add_parser(name)
         command.add_argument("--target", required=True, type=Path)
-        if name != "inventory":
+        if name == "inventory":
+            command.add_argument("--spec", type=Path, help="contract to leave out of the list when it lives in the target")
+        else:
             command.add_argument("--spec", required=True, type=Path)
         if name == "init":
             command.add_argument("--name", required=True)
@@ -541,24 +574,29 @@ def main(argv=None):
             result = doctor(args.target.resolve() if args.target else None)
             print(json.dumps(result, indent=2, ensure_ascii=False))
             return 0 if result["ok"] else 2
+        if args.action == "skills":
+            results = skillcheck.check(args.root, args.skills, args.evals)
+            findings = [f"{name or 'repository'}: {finding}" for name, items in results.items() for finding in items]
+            print(json.dumps({"ok": not findings, "skills": sorted(n for n in results if n), "findings": findings}, indent=2, ensure_ascii=False))
+            return 1 if findings else 0
         root = args.target.resolve()
         require(root.is_dir(), "target directory does not exist")
         if args.action == "inventory":
-            print(json.dumps([{"path": p, "sha256": digest(inside(root, p).read_bytes())} for p in document_paths(root)], indent=2, ensure_ascii=False))
+            print(json.dumps([{"path": p, "sha256": digest(inside(root, p).read_bytes())} for p in document_paths(root, args.spec)], indent=2, ensure_ascii=False))
             return 0
         if args.action == "init":
             require(not args.spec.exists(), "refusing to overwrite existing spec")
-            docs = [{"path": p, "sha256": digest(inside(root, p).read_bytes()), "role": "context", "review": "pending", "summary": "Review required; no design meaning inferred by inventory."} for p in document_paths(root)]
+            docs = [{"path": p, "sha256": digest(inside(root, p).read_bytes()), "role": "context", "review": "pending", "summary": "Review required; no design meaning inferred by inventory."} for p in document_paths(root, args.spec)]
             write_json(args.spec, {"version": 1, "project": {"name": args.name, "repository": args.repository, "baseline": snapshot(root)["commit"]}, "documents": docs, "requirements": [], "checks": [], "conflicts": []})
             print("Draft created. Read and classify every document; empty requirements deliberately fail audit.")
             return 0
         data = args.spec.read_bytes()
         spec = json.loads(data)
         if args.action == "audit":
-            issues = audit(spec, root)
+            issues = audit(spec, root, args.spec)
             print(json.dumps({"status": "stale" if issues else "current", "findings": issues}, indent=2, ensure_ascii=False))
             return 2 if issues else 0
-        report = run(spec, root, args.out.resolve(), args.execute, digest(data), args.spec.resolve().parent)
+        report = run(spec, root, args.out.resolve(), args.execute, digest(data), args.spec.resolve().parent, args.spec)
         print(json.dumps({"overall": report["overall"], "report": str(args.out.resolve() / "report.json")}, indent=2))
         return {"pass": 0, "fail": 1, "incomplete": 2}[report["overall"]]
     except (Invalid, OSError, ValueError, TypeError, KeyError) as error:

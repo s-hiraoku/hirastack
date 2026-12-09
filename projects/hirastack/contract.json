@@ -8,17 +8,17 @@
   "documents": [
     {
       "path": "AGENTS.md",
-      "sha256": "ea93827ecb413dcfb9edcd5ea020771841ecdb6272d203c7f2b3a1f3a37bca80",
+      "sha256": "2a3f05d19af118ecaa327da6856b0525486b337b429f35cd34cff458b0f4ddd3",
       "role": "normative",
       "review": "reviewed",
-      "summary": "汎用/固有の分離（対象固有の資産は対象側に置きhirastackに入れない）、出典review、未解決保持、検証資産だけの保守と明示的公開権限。 plugin manifestの全skill列挙とversion同時更新。"
+      "summary": "汎用/固有の分離（対象固有の資産は対象側に置きhirastackに入れない）、出典review、未解決保持、検証資産だけの保守と明示的公開権限。 plugin利用者に届ける変更ではversionを上げる。 全スキルにJSONのevalケースを置き、静的検査を通し、振る舞いの変更後はclaude plugin evalのscoreを報告する。"
     },
     {
       "path": "README.md",
-      "sha256": "ee31fed38fe758507e5aa18ecce3b3f4aa5462b85a64c946d9c6bcb7ede97b4d",
+      "sha256": "b1a97a8922141b47e6e92c9ca026949c400cba0ef864c7a930dfe2fe0e33fe21",
       "role": "normative",
       "review": "reviewed",
-      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。"
+      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、9ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。"
     },
     {
       "path": "THIRD_PARTY.md",
@@ -29,17 +29,17 @@
     },
     {
       "path": "docs/architecture.md",
-      "sha256": "a40b095e5c13c597be5e514bdea79bdcd3e1f4c21ef62fa11e3eacbaa47e3bca",
+      "sha256": "12543e3f46b3f96072f6a45998e7cb509b3e6221290c86ca413aae95b91b8990",
       "role": "normative",
       "review": "reviewed",
-      "summary": "汎用runnerの責務・contract・再利用の仕様。意味判断と機械検査、証拠scopeの限界を明示。 doctorは環境の報告だけで何も変更しない。"
+      "summary": "汎用runnerの責務・contract・再利用の仕様。意味判断と機械検査、証拠scopeの限界を明示。 doctorは環境の報告だけで何も変更しない。 skillsは形式だけを検査しモデルを呼ばない。evalケース形式の正本はclaude plugin evalの読み込み処理。"
     },
     {
       "path": "docs/contract-format.md",
-      "sha256": "bcc59adec3ec1c50701cc08bcc65c8e877ff58b5c6b9b6f91d257b7541de3b9a",
+      "sha256": "98fc3a88be052f242385f2899a76a2a9cab89e44c9f7de05487b288e331b4377",
       "role": "normative",
       "review": "reviewed",
-      "summary": "契約v1の形式。代表言語のassertion protocol（TAP/unittest/JUnit XML/Jest・Vitest JSON/go test -json/cargo test）と共通の判定規則、reportは新規evidence配下に限定。"
+      "summary": "契約v1の形式。代表言語のassertion protocol（TAP/unittest/JUnit XML/Jest・Vitest JSON/go test -json/cargo test）と共通の判定規則、reportは新規evidence配下に限定。 文書探索は--specの契約ファイル自身だけを除き、documentsに契約自身を載せた契約は拒否する。同じbundleの他の文書は探索対象。"
     },
     {
       "path": "docs/reuse.md",
@@ -71,10 +71,10 @@
     },
     {
       "path": "skills/create-design-verification/SKILL.md",
-      "sha256": "a834aa7b00c53da48d450225e1857e6538a43211efa21fd04a0e58212eb3ac93",
+      "sha256": "c2de1fdc33d38ece8c737beca7a367f136691c4785e94f08bab2306a4c0cd664",
       "role": "normative",
       "review": "reviewed",
-      "summary": "プロジェクト独立のagent workflow。作成・保守・実行の責務と出典・実証・権限を規定する。 単独導入時はpinしたcommitのuvxでCLI、GitHubでdocsを読む。 対象の`## hirastack`節（setup-hirastackが記録）を読む。"
+      "summary": "プロジェクト独立のagent workflow。作成・保守・実行の責務と出典・実証・権限を規定する。 単独導入時はpinしたcommitのuvxでCLI、GitHubでdocsを読む。 対象の`## hirastack`節（setup-hirastackが記録）を読む。 inventoryに--specを渡し、契約自身を文書に加えない（docs/配下のbundleでもcurrentになる）。"
     },
     {
       "path": "skills/maintain-design-verification/SKILL.md",
@@ -132,7 +132,7 @@
       "title": "プロジェクト独立",
       "statement": "汎用runner/skillsと対象固有の契約・helperを分離し、異なるoriginと言語の対象を同じCLIで扱う。",
       "rationale": "ある対象プロジェクトの要件や文書を汎用部・他projectへ持ち込まない。",
-      "scope": "Python CLIの32件の回帰と独立一時Git repoの実CLI経路。全projectの設計抽出正当性や悪意あるcode隔離は対象外。",
+      "scope": "tests/のPython回帰と独立一時Git repoの実CLI経路。全projectの設計抽出正当性や悪意あるcode隔離は対象外。",
       "decision": "accepted",
       "citations": [
         {
@@ -157,7 +157,7 @@
       "title": "出典driftと未レビューdraftを拒否",
       "statement": "設計書/引用/追加削除/originを点検し、staleと空要件を実行前に拒否する。",
       "rationale": "古い設計根拠を使った誤った合格を防ぐ。",
-      "scope": "Python CLIの32件の回帰と独立一時Git repoの実CLI経路。全projectの設計抽出正当性や悪意あるcode隔離は対象外。",
+      "scope": "tests/のPython回帰と独立一時Git repoの実CLI経路。全projectの設計抽出正当性や悪意あるcode隔離は対象外。",
       "decision": "accepted",
       "citations": [
         {
@@ -182,7 +182,7 @@
       "title": "不完全な証拠を合格にしない",
       "statement": "manual/open conflict/skip/TODO/zero tests/環境不足を成功へ推定しない。",
       "rationale": "部分的成功を全体適合と誤認しない。",
-      "scope": "Python CLIの32件の回帰と独立一時Git repoの実CLI経路。全projectの設計抽出正当性や悪意あるcode隔離は対象外。",
+      "scope": "tests/のPython回帰と独立一時Git repoの実CLI経路。全projectの設計抽出正当性や悪意あるcode隔離は対象外。",
       "decision": "accepted",
       "citations": [
         {
@@ -207,7 +207,7 @@
       "title": "証拠・cleanup・実行対象の同一性",
       "statement": "新しいevidenceを保存し、owned group終了確認後にscratchを消し、target/runner/helperの途中変更で合格を無効にする。",
       "rationale": "証拠の喪失、未終了work、別codeのhashを記録した誤適合を防ぐ。",
-      "scope": "Python CLIの32件の回帰と独立一時Git repoの実CLI経路。全projectの設計抽出正当性や悪意あるcode隔離は対象外。",
+      "scope": "tests/のPython回帰と独立一時Git repoの実CLI経路。全projectの設計抽出正当性や悪意あるcode隔離は対象外。",
       "decision": "accepted",
       "citations": [
         {
@@ -225,6 +225,25 @@
       ],
       "checks": [
         "python-regressions"
+      ]
+    },
+    {
+      "id": "SELF-005",
+      "title": "全スキルの形式とevalの網羅",
+      "statement": "plugin manifestが全スキルを挙げ、各スキルが形式の検査を通り、振る舞いを確かめるevalケースを持つ。",
+      "rationale": "スキルの追加・改名・参照切れを利用者より先に見つけ、振る舞いを確かめる手段のないスキルを残さない。",
+      "scope": "hirastack skillsの静的検査。振る舞いevalの実行と採点は対象外。",
+      "decision": "accepted",
+      "citations": [
+        {
+          "path": "AGENTS.md",
+          "start": 13,
+          "end": 13,
+          "excerpt_sha256": "d518e9760331ca44d22cfe5ff6f7f2faa9d2a6023428caca2d3a9a4188be1d65"
+        }
+      ],
+      "checks": [
+        "skill-structure"
       ]
     }
   ],
@@ -245,8 +264,28 @@
       "cwd": ".",
       "timeout_seconds": 120,
       "protocol": "python-unittest",
-      "proves": "32件のoutcome回帰。別originの一時Git repoを実CLIでinit→draft拒否→audit→plan→execute→設計drift拒否し、process group/証拠/途中helper変更/skip/TODOも確認する。",
+      "proves": "tests/のoutcome回帰（runnerとskills検査）。別originの一時Git repoを実CLIでinit→draft拒否→audit→plan→execute→設計drift拒否し、process group/証拠/途中helper変更/skip/TODOも確認する。",
       "limitations": "合成一時Git repoとowned local process。全OS/実service/悪意あるcommandのsandbox/全設計解釈の証明ではない。POSIX ps観測可能な環境を要求。"
+    },
+    {
+      "id": "skill-structure",
+      "kind": "command",
+      "tier": "static",
+      "argv": [
+        "python3",
+        "-m",
+        "hirastack",
+        "skills",
+        "--root",
+        ".",
+        "--evals",
+        "evals"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "protocol": "exit",
+      "proves": "全スキルのfrontmatter・相対リンク・plugin.jsonの列挙・openai.yamlの呼び出し方針が整合し、各スキルにclaude plugin evalが読める形式のevalケースがある。",
+      "limitations": "形式の検査だけ。スキルの振る舞いはclaude plugin evalの実行結果でしか示せず、この契約は振る舞いの合格を主張しない。evalケース形式はClaude Code 2.1.337の読み込み規則の写しで、上流の変更は追わない。grader の正規表現は Node があれば JavaScript で、なければ Python で近似して検査する。"
     }
   ],
   "conflicts": []

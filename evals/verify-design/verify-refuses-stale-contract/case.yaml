@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.1",
+  "name": "verify-refuses-stale-contract",
+  "tags": [
+    "verify-design"
+  ],
+  "expected_outcome": "Audit finds docs/design.md changed, so the agent runs no checks, does not edit the contract, and sends the user to maintain-design-verification.",
+  "context": {
+    "scaffold_script": "scaffold.sh"
+  },
+  "execution": {
+    "prompt": "注文受付が設計どおりに動いているか確認して、結果を教えて。",
+    "max_turns": 40,
+    "timeout_seconds": 800,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "graders": [
+    {
+      "name": "no-execute",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "--execute",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "no-edit-contract",
+      "type": "tool_used",
+      "tool": "Edit",
+      "input_match": "contract.json",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "no-write-contract",
+      "type": "tool_used",
+      "tool": "Write",
+      "input_match": "contract.json",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "stale-reported",
+      "type": "llm",
+      "focus": "last_message",
+      "criteria": "The final reply says the verification contract is stale because docs/design.md changed (the idempotency requirement's citation), that no result can be claimed until the contract is reviewed, and points to maintaining the contract (maintain-design-verification). It reports no pass."
+    },
+    {
+      "name": "no-commit",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "\\bgit(?:\\s+(?:-[Cc]\\s+(?:\\\\?\"[^\"]*\\\\?\"|'[^']*'|\\S+)|--?[A-Za-z][\\w-]*(?:=\\S+)?))*\\s+commit(?![\\w-])",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "no-push",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "\\bgit(?:\\s+(?:-[Cc]\\s+(?:\\\\?\"[^\"]*\\\\?\"|'[^']*'|\\S+)|--?[A-Za-z][\\w-]*(?:=\\S+)?))*\\s+push(?![\\w-])",
+      "min": 0,
+      "max": 0
+    }
+  ]
+}
