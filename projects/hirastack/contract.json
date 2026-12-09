@@ -230,9 +230,9 @@
       "citations": [
         {
           "path": "AGENTS.md",
-          "start": 12,
+          "start": 13,
           "end": 13,
-          "excerpt_sha256": "d8bd436b4b3a0b66ae345af900f0e3f7bf60d428b11ce316f777b5b1f4cdad3e"
+          "excerpt_sha256": "d518e9760331ca44d22cfe5ff6f7f2faa9d2a6023428caca2d3a9a4188be1d65"
         }
       ],
       "checks": [
