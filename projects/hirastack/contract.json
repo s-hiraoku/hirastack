@@ -71,7 +71,7 @@
     },
     {
       "path": "skills/create-design-verification/SKILL.md",
-      "sha256": "7ded6b63afc050d584974a7b57736a26abed5a0a9d2643b7f1cd16da79e6570d",
+      "sha256": "c2de1fdc33d38ece8c737beca7a367f136691c4785e94f08bab2306a4c0cd664",
       "role": "normative",
       "review": "reviewed",
       "summary": "プロジェクト独立のagent workflow。作成・保守・実行の責務と出典・実証・権限を規定する。 単独導入時はpinしたcommitのuvxでCLI、GitHubでdocsを読む。 対象の`## hirastack`節（setup-hirastackが記録）を読む。 inventoryに--specを渡し、契約自身を文書に加えない（docs/配下のbundleでもcurrentになる）。"

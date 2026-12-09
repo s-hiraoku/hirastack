@@ -20,7 +20,7 @@ python3 -m hirastack init --target "$TARGET" --name "$PROJECT" --repository "$OR
 python3 -m hirastack inventory --target "$TARGET" --spec "$BUNDLE/contract.json"
 ```
 
-`init` writes a draft and refuses overwrite. Both leave the contract file itself out of the documents, so a bundle under `docs/` works; never add it by hand. `inventory --spec` needs hirastack 0.3.1 or later; re-pin an older CLI. Other files in the bundle stay in the inventory and need a review like any document. Read every included document in full. Keep a row per document with purpose, extracted invariants, role and review status. For large projects use read-only source readers per coherent subsystem; the coordinator reconciles their citations and owns all live driving. Never delegate simultaneous driving of a shared app.
+`init` writes a draft and refuses overwrite. Both leave the contract file itself out of the documents, so a bundle under `docs/` works; never add it by hand. `inventory --spec` needs hirastack 0.4.1 or later; re-pin an older CLI. Other files in the bundle stay in the inventory and need a review like any document. Read every included document in full. Keep a row per document with purpose, extracted invariants, role and review status. For large projects use read-only source readers per coherent subsystem; the coordinator reconciles their citations and owns all live driving. Never delegate simultaneous driving of a shared app.
 
 ## Extract the design
 
