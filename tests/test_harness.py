@@ -445,11 +445,11 @@ class DoctorAndPackagingTests(unittest.TestCase):
     def test_plugin_manifest_lists_every_skill_and_matches_package_version(self):
         plugin = json.loads((self.tool_root / ".claude-plugin/plugin.json").read_text())
         market = json.loads((self.tool_root / ".claude-plugin/marketplace.json").read_text())
-        on_disk = sorted(f"./{p.parent.relative_to(self.tool_root).as_posix()}" for p in (self.tool_root / "skills").glob("*/SKILL.md"))
-        self.assertEqual(sorted(plugin["skills"]), on_disk)
+        on_disk = sorted(f"./{p.relative_to(self.tool_root).as_posix()}" for p in (self.tool_root / "skills").iterdir() if p.is_dir())
+        self.assertEqual(sorted(plugin["skills"]), on_disk, "Make the \"skills\" list in .claude-plugin/plugin.json name every skills/* directory.")
         self.assertEqual([p["name"] for p in market["plugins"]], [plugin["name"]])
         version = re.search(r'^version = "([^"]+)"', (self.tool_root / "pyproject.toml").read_text(), re.M).group(1)
-        self.assertEqual(plugin["version"], version)
+        self.assertEqual(plugin["version"], version, "Set the same version in .claude-plugin/plugin.json and pyproject.toml.")
         for skill in on_disk:
             head = (self.tool_root / skill / "SKILL.md").read_text().split("---")[1]
             self.assertIn(f"name: {Path(skill).name}\n", head)
