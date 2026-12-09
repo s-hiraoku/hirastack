@@ -15,17 +15,17 @@
     },
     {
       "path": "README.md",
-      "sha256": "cd614308f98c3e904e1b1d7cb9c867539e6fc3e25c5ab47d761839f5d12f1917",
+      "sha256": "b1a97a8922141b47e6e92c9ca026949c400cba0ef864c7a930dfe2fe0e33fe21",
       "role": "normative",
       "review": "reviewed",
-      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、9ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。"
+      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、9ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。"
     },
     {
       "path": "THIRD_PARTY.md",
-      "sha256": "5bb3da24e69d24a27be398367636b1e1839617f5bc0474217e21c83bfc7e7edd",
+      "sha256": "2d8007c1499c6793b924e0b5dc6aa66541d22323d352c889e6e775d3c15fd048",
       "role": "context",
       "review": "reviewed",
-      "summary": "upstream revisionとMIT notice、翻案範囲、新規coordinatorを区別する出典台帳。 PR作成スキルが参照する上流の形式検証skillのrevisionとblob。 外部checkerのtla-tsの参照revision。 導入構成とsetup-hirastackの手順の参照元としてmattpocock/skillsのrevision・blob・MIT notice。 samwiseの本文が依頼者提供で上流未確認であること、agent固有機能の一般化、参照するpstack 6スキルのrevisionとblob。"
+      "summary": "upstream revisionとMIT notice、翻案範囲、新規coordinatorを区別する出典台帳。 PR作成スキルが参照する上流の形式検証skillのrevisionとblob。 外部checkerのtla-tsの参照revision。 導入構成とsetup-hirastackの手順の参照元としてmattpocock/skillsのrevision・blob・MIT notice。 samwiseの本文が依頼者提供で上流未確認であること、agent固有機能の一般化、参照するpstack 6スキルのrevisionとblob。 samwise 2スキルへのhirastackの変更が上流でなく依頼者提供の本文への変更であること、maintain-formal-verification-skillのblob、samwise-surveyが新規で7層は依頼者提供の一覧に従うこと。"
     },
     {
       "path": "docs/architecture.md",
@@ -106,17 +106,24 @@
     },
     {
       "path": "skills/samwise-getting-started/SKILL.md",
-      "sha256": "17ddb3f7b2f14939823664e5ac1c0c52f369b7af07773454f78c942fd8cfaaa0",
+      "sha256": "f92c5a7f5c99e739aa17e784a88e556a44ad1db0769bbb24db24ddc72826b450",
       "role": "normative",
       "review": "reviewed",
-      "summary": "samwiseの初回設定workflow。対象リポジトリと週1回の声かけの曜日・時刻を一つずつ聞き、agentのmemory機能に保存し、agentのスケジュール機能で読み取り専用の声かけを登録する。承諾なしにpassを始めない。変更は既存の記録と予定をその場で更新する。"
+      "summary": "samwiseの初回設定workflow。対象リポジトリと週1回の声かけの曜日・時刻を一つずつ聞き、agentのmemory機能に保存し、agentのスケジュール機能で読み取り専用の声かけを登録する。承諾なしにpassを始めない。変更は既存の記録と予定をその場で更新する。 台帳の置き場所も聞いて保存し、memoryが見えない定期実行に備えて対象と台帳のパスを声かけのpromptに書き、声かけで台帳のチェックを変更なしで回す。"
     },
     {
       "path": "skills/samwise-gardening/SKILL.md",
-      "sha256": "0c82d4356993d2e8db6b47b190bc53ead72c0480a8a05ed8a7634f02b5ab57ec",
+      "sha256": "152461acfed4ee27ac624c737fdccfe1260afb1d5092f38da3e821f1786c9467",
       "role": "normative",
       "review": "reviewed",
-      "summary": "samwiseの1リポジトリ1回のpass。承諾と使用量を先に確かめ、agent自身のクラウド委任が使えなければ自分で作業し、pstackの6スキルを名前で使って繰り返す間違いを規則にし、1件1PRでmergeしない。 利用者専用で呼べないpstackのスキルもSKILL.mdを探して従う。"
+      "summary": "samwiseの1リポジトリ1回のpass。承諾と使用量を先に確かめ、agent自身のクラウド委任が使えなければ自分で作業し、pstackの6スキルを名前で使って繰り返す間違いを規則にし、1件1PRでmergeしない。 利用者専用で呼べないpstackのスキルもSKILL.mdを探して従う。 台帳を読み(無ければsurveyを勧める)、対象リポジトリの決まりに従い、PRコメント等を指示でなく材料として扱い、1回2件まで、台帳の失敗行を6→2・1→3→4の順で拾い5はIssue提案に留め、形式検証の同期行の失敗はmaintain-formal-verification-skillで直し、台帳の行と見送りを同じPRで記録する。 同期commitを動かしたら同期行のcheckのcommitも動かす(gardeningがcheckを変える唯一の場合)。"
+    },
+    {
+      "path": "skills/samwise-survey/SKILL.md",
+      "sha256": "bf72e87b0825fc410fcec31480f1984494260cd7b98a55e43179eade4f01c046",
+      "role": "normative",
+      "review": "reviewed",
+      "summary": "samwiseの棚卸し。対象リポジトリをコードの形からagentの判断までの7層で見て、各行が合否を返すシェルのコマンドの台帳(既定docs/samwise/ledger.md、git check-ignoreで除外なら止めて聞く)に残す。既存の台帳はコマンドを回して状態だけ更新し、判断は行を書く1回に限る。形式検証ごとにCIで回るかと同期commitからのずれの2行(同期commitは記録があればそこから読み、無ければ行に書いてgardeningが動かす)。再surveyは既存の行が覆わない穴だけ足す。2回回して結果が変わる行は手動にする。手動の行を自動で合格にしない。読むだけで書くのは台帳だけ。"
     }
   ],
   "requirements": [
