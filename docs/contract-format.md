@@ -22,7 +22,7 @@ argvの `{target}` はtarget root、`{bundle}`はcontract所在dir、`{evidence}
 
 commandごとにcanonicalな専用scratch dirを作り、`TMPDIR`として渡して終了後に削除します。macOSの`/var`等のsymlink表現を厳密なstorageが拒否する問題を避けます。`env`の上書きもreportへ記録します。警告の抑制などで環境を上書きする場合は、その範囲を`limitations`に書き、元の未抑制失敗も証拠として保存します。
 
-文書探索はGit管理下およびignoreされていないuntrackedのMarkdown/MDX/RST/AsciiDoc/txtと、`docs/`配下の非画像・非PDF assetを含みます。PDF/画像、wiki、issue、外部参照、別名の設計ディレクトリにある非text assetは自動では読みません。create/maintainで追加調査し、必要なら明示的にdocumentsへ登録する前に探索policyを対応させます。重要設計をignoreしたり別拡張子へ隠したりしてscopeを狭めてはいけません。
+文書探索はGit管理下およびignoreされていないuntrackedのMarkdown/MDX/RST/AsciiDoc/txtと、`docs/`配下の非画像・非PDF assetを含みます。PDF/画像、wiki、issue、外部参照、別名の設計ディレクトリにある非text assetは自動では読みません。`--spec`で渡した契約ファイル自身はこの探索から外します。契約が自分のhashを持つと、hashを書き込むたびに中身が変わってauditがcurrentにならないためです。`documents`に契約自身を載せた契約はauditが形式エラーとして拒否します。外すのは契約ファイル1つだけで、同じbundleの原則・レビュー記録・READMEなどは通常の文書として探索します。`inventory`にも同じ`--spec`を渡してください。create/maintainで追加調査し、必要なら明示的にdocumentsへ登録する前に探索policyを対応させます。重要設計をignoreしたり別拡張子へ隠したりしてscopeを狭めてはいけません。
 
 source変更はaudit失敗→再読・再分類・引用修正→再検証の順に扱います。hashは変更検知であり、承認・署名や文書の真実性の証明ではありません。runnerはcheck間・全体の依存環境snapshotや秘密のredactionを自動では行いません。report/logは公開前に確認してください。
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hirastack"
-version = "0.4.0"
+version = "0.4.1"
 description = "Dependency-free runner for source-cited design verification contracts."
 readme = "README.md"
 license = "MIT"
