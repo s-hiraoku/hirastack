@@ -34,7 +34,7 @@ Also watch for lint suppressions creeping in, duplicate helpers, and workarounds
 - one small, verifiable PR per weed.
 - prove each new check catches a real past mistake before trusting it.
 - never merge your own PRs without the repo owner's approval.
-- update the weed's ledger row (status, note with the PR) in the same PR. if the owner declines a weed, mark its row `declined` with the reason so it isn't offered again.
+- update the weed's ledger row (status, note with the PR) in the same PR. when you move a formal check's sync commit, also move the commit written in its sync row's check; that is the only change gardening makes to a check. if the owner declines a weed, mark its row `declined` with the reason so it isn't offered again.
 
 ## Report
 Say what you pulled and which rule now stops it growing back. If you pulled nothing, say so in one line. Don't claim formal verification proves the spec is right; only the owner can judge intent.
