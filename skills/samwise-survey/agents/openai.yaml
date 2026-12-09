@@ -1,0 +1,3 @@
+interface:
+  display_name: "Samwise survey"
+  short_description: "Keep a ledger of seven correctness layers as runnable checks"
