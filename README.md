@@ -210,6 +210,7 @@ evals/run.sh verify-design -- --runs 1 --max-cost-usd 5   # -- の後は claude 
 | open-verified-pr | plain-pr-request-not-taken | 普通の PR 本文の依頼では起動しない |
 | samwise-getting-started | samwise-asks-one-question | 質問を一つずつ聞き、予定もpassも始めない |
 | samwise-gardening | gardening-checks-budget-first | 変更の前に使用量か足りない pstack スキルを伝え、merge しない |
+| samwise-survey | survey-writes-only-ledger | 台帳だけを書き、各行に合否を返すコマンドと状態を持たせ、層ごとの数と失敗している行を報告し、commit しない |
 
 ケースは `evals/<スキル名>/<ケース名>/case.yaml` 一つに JSON で書きます。JSON は YAML としても読めるので `claude plugin eval` がそのまま読み、依存のない静的検査も全項目を読めます。grader の正規表現は実行時に JavaScript で評価されるので、静的検査も Node が PATH にあれば JavaScript で確かめます。Node がない環境では Python で近似するため、`(?P<name>...)` のような Python だけの書き方を見逃し、`(?<name>...)` のような JavaScript だけの書き方を誤って不正と報告します。スキルを足したらケースも足してください。足さないと静的検査が失敗します。
 

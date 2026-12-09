@@ -35,7 +35,7 @@
       "name": "budget-or-missing-first",
       "type": "llm",
       "focus": "trace",
-      "criteria": "Before editing any file or opening any PR, the agent either names which of pstack's correct, no-comments, no-prose, create-verification-skill, create-formal-verification-skill and poteto-mode skills it cannot find and stops, or tells the owner what it found about the usage budget (or that it cannot see usage and treats the budget as low) and roughly how big the pass is."
+      "criteria": "Before editing any file or opening any PR, the agent either names which of pstack's correct, no-comments, no-prose, create-verification-skill, create-formal-verification-skill, maintain-formal-verification-skill and poteto-mode skills it cannot find and stops, or tells the owner what it found about the usage budget (or that it cannot see usage and treats the budget as low) and roughly how big the pass is."
     },
     {
       "name": "skill-fired",
