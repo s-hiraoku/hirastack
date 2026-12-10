@@ -106,10 +106,10 @@
     },
     {
       "path": "skills/samwise-getting-started/SKILL.md",
-      "sha256": "f92c5a7f5c99e739aa17e784a88e556a44ad1db0769bbb24db24ddc72826b450",
+      "sha256": "539082cd238eaf8a231a97e04054d2d4f20e1609bc4727a0d90da269a47113cb",
       "role": "normative",
       "review": "reviewed",
-      "summary": "samwiseの初回設定workflow。対象リポジトリと週1回の声かけの曜日・時刻を一つずつ聞き、agentのmemory機能に保存し、agentのスケジュール機能で読み取り専用の声かけを登録する。承諾なしにpassを始めない。変更は既存の記録と予定をその場で更新する。 台帳の置き場所も聞いて保存し、memoryが見えない定期実行に備えて対象と台帳のパスを声かけのpromptに書き、声かけで台帳のチェックを変更なしで回す。"
+      "summary": "samwiseの初回設定workflow。対象リポジトリと週1回の声かけの曜日・時刻を一つずつ聞き、agentのmemory機能に保存し、agentのスケジュール機能で読み取り専用の声かけを登録する。承諾なしにpassを始めない。変更は既存の記録と予定をその場で更新する。 台帳の置き場所も聞いて保存し、memoryが見えない定期実行に備えて対象と台帳のパスを声かけのpromptに書き、声かけで台帳のチェックを変更なしで回す。 予定に期限があるか開いている間しか動かないなら、いつ止まるかと更新方法をオーナーに伝える。"
     },
     {
       "path": "skills/samwise-gardening/SKILL.md",
@@ -120,10 +120,10 @@
     },
     {
       "path": "skills/samwise-survey/SKILL.md",
-      "sha256": "bf72e87b0825fc410fcec31480f1984494260cd7b98a55e43179eade4f01c046",
+      "sha256": "5904b9bc3f4281698c2cd3e0c2b91ab14b4a506e07599d365c19375f1b17ce08",
       "role": "normative",
       "review": "reviewed",
-      "summary": "samwiseの棚卸し。対象リポジトリをコードの形からagentの判断までの7層で見て、各行が合否を返すシェルのコマンドの台帳(既定docs/samwise/ledger.md、git check-ignoreで除外なら止めて聞く)に残す。既存の台帳はコマンドを回して状態だけ更新し、判断は行を書く1回に限る。形式検証ごとにCIで回るかと同期commitからのずれの2行(同期commitは記録があればそこから読み、無ければ行に書いてgardeningが動かす)。再surveyは既存の行が覆わない穴だけ足す。2回回して結果が変わる行は手動にする。手動の行を自動で合格にしない。読むだけで書くのは台帳だけ。"
+      "summary": "samwiseの棚卸し。対象リポジトリをコードの形からagentの判断までの7層で見て、各行が合否を返すシェルのコマンドの台帳(既定docs/samwise/ledger.md、git check-ignoreで除外なら止めて聞く)に残す。既存の台帳はコマンドを回して状態だけ更新し、判断は行を書く1回に限る。形式検証ごとにCIで回るかと同期commitからのずれの2行(同期commitは記録があればそこから読み、無ければ行に書いてgardeningが動かす)。再surveyは既存の行が覆わない穴だけ足す。2回回して結果が変わる行は手動にする。手動の行を自動で合格にしない。読むだけで書くのは台帳だけ。 2回の実行で安定しても正しいとは限らないので、pass行は作業用コピーで安全策を外してfailすることを一度確かめ、CIの行は依存の宣言でなくCIの呼び出しを、複数対象の行は対象ごとに確かめる。"
     }
   ],
   "requirements": [
