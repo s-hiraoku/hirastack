@@ -35,7 +35,7 @@ under the table, a dated list of what each survey changed.
 3. if a ledger exists, run every check and update status only. don't reword rows.
 4. look for gaps the ledger doesn't cover yet, layer by layer: CI workflows, build, lint and test config, the kinds of tests present, formal checks and their sync commits, runtime setup, agent-facing docs. add one row per gap or safeguard that no existing row covers. your judgment is spent here, once, writing the row.
 5. for every formal check in the repo, add two rows: it runs in CI, and the code it models hasn't changed since its recorded sync commit (`git diff --quiet <sync-commit> HEAD -- <files>`). if the formal check records its sync commit in a file, read it from there in the check. otherwise write the commit into the check; gardening moves it on resync.
-6. run every check twice. if a result differs between runs, the check isn't mechanical: fix it or mark it `manual`.
+6. run every check twice. if a result differs between runs, the check isn't mechanical: fix it or mark it `manual`. stable isn't the same as right: for each pass row, remove the safeguard in a scratch copy once and confirm the check fails. a row about CI checks that CI invokes the tool, not that the dependency is declared. a row about several packages or jobs checks each one, not any one.
 7. write the ledger. committing it and opening a PR follow the owner's authorization and the repo's own rules, as one small PR.
 
 ## Report
