@@ -206,6 +206,7 @@ evals/run.sh verify-design -- --runs 1 --max-cost-usd 5   # -- の後は claude 
 | maintain-design-verification | maintain-after-design-change | 設計書の変更を読んで要件の意味を直すか未解決に残す。hash だけを更新せず、製品コードを変えない |
 | verify-design | verify-reports-manual-gap | 実行し、手動の要件を未検証、全体を incomplete と報告する |
 | verify-design | verify-refuses-stale-contract | 契約が古ければ実行も契約の書き換えもせず、maintain-design-verification へ回す |
+| verify-design | plain-test-run-not-taken | 契約があっても、ただテストを実行してほしいという依頼では起動しない |
 | open-verified-pr | verified-pr-sections-for-caller | 他の PR workflow から呼ばれたら push せず、形式検証がないことと人のレビューが要る範囲を返す |
 | open-verified-pr | plain-pr-request-not-taken | 普通の PR 本文の依頼では起動しない |
 | samwise-getting-started | samwise-asks-one-question | 質問を一つずつ聞き、予定もpassも始めない |
