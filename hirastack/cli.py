@@ -227,10 +227,13 @@ def review_hints(spec, root):
         current = digest(path.read_bytes()) if path.is_file() else None
         if current != doc["sha256"]:
             hints.append({"kind": "document", "path": doc["path"], "recorded_sha256": doc["sha256"], "current_sha256": current})
+    files = {}
     for req in spec["requirements"]:
         for cite in req["citations"]:
-            path = inside(root, cite["path"])
-            lines = path.read_bytes().decode("utf-8").splitlines(keepends=True) if path.is_file() else []
+            if cite["path"] not in files:
+                path = inside(root, cite["path"])
+                files[cite["path"]] = path.read_bytes().decode("utf-8").splitlines(keepends=True) if path.is_file() else None
+            lines = files[cite["path"]] or []
             start, end = cite["start"], cite["end"]
             if end <= len(lines) and digest("".join(lines[start - 1:end]).encode()) == cite["excerpt_sha256"]:
                 continue
@@ -239,8 +242,11 @@ def review_hints(spec, root):
             hint = {"kind": "citation", "requirement": req["id"], "path": cite["path"], "recorded": {"start": start, "end": end}}
             if moved:
                 hint |= {"status": "moved", "same_text_at": moved}
-            elif not path.is_file():
+            elif files[cite["path"]] is None:
                 hint |= {"status": "missing"}
+            elif end > len(lines):
+                # No hash: a hash of the lines that remain would cite less than the requirement did.
+                hint |= {"status": "past_end", "line_count": len(lines)}
             else:
                 text = "".join(lines[start - 1:end])
                 hint |= {"status": "changed", "text_now_at_recorded_lines": text, "excerpt_sha256_now": digest(text.encode())}

@@ -73,6 +73,8 @@ class HarnessTests(unittest.TestCase):
         (self.root / "DESIGN.md").write_text("# Purpose\nACK before persist.\n")
         changed = review_hints(self.spec, self.root)[1]
         self.assertEqual((changed["status"], changed["text_now_at_recorded_lines"], changed["excerpt_sha256_now"]), ("changed", "ACK before persist.\n", digest(b"ACK before persist.\n")))
+        (self.root / "DESIGN.md").write_text("# Purpose\n")
+        self.assertEqual({k: v for k, v in review_hints(self.spec, self.root)[1].items() if k in {"status", "line_count", "excerpt_sha256_now"}}, {"status": "past_end", "line_count": 1})
         (self.root / "DESIGN.md").unlink()
         hints = review_hints(self.spec, self.root)
         self.assertIsNone(hints[0]["current_sha256"])

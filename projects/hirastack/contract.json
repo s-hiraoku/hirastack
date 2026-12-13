@@ -15,7 +15,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "3be0174f525dbc901b648f26307792d108d4c858408fd09c8da2f13e5c9c2c22",
+      "sha256": "8c44806d8e3ae83cc678f4ae7b32292f571177af1014ed2d00481e56d8897a67",
       "role": "normative",
       "review": "reviewed",
       "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、9ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。"
@@ -36,7 +36,7 @@
     },
     {
       "path": "docs/contract-format.md",
-      "sha256": "ddfd9386b1e93da17166fa647c154cfd98acc621a9f974e2ff3eb52c8e99306c",
+      "sha256": "c539ec8a8408112baf63a13bfb16addb498c3c6e185bb9448037065aebffa0fc",
       "role": "normative",
       "review": "reviewed",
       "summary": "契約v1の形式。代表言語のassertion protocol（TAP/unittest/JUnit XML/Jest・Vitest JSON/go test -json/cargo test）と共通の判定規則、reportは新規evidence配下に限定。 文書探索は--specの契約ファイル自身だけを除き、documentsに契約自身を載せた契約は拒否する。同じbundleの他の文書は探索対象。"
