@@ -18,7 +18,7 @@
       "sha256": "93fc9f4ba44c9bf653178db051c4ff037303512ec813893a704261810b736f46",
       "role": "normative",
       "review": "reviewed",
-      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、9ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。"
+      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、9ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。 verify-designのevalケースplain-test-run-not-takenを表に追加。"
     },
     {
       "path": "THIRD_PARTY.md",
@@ -74,21 +74,21 @@
       "sha256": "f6bde303fea2d698410c231c2a9abc5022645aefb6dbf05674326470caaaa44a",
       "role": "normative",
       "review": "reviewed",
-      "summary": "プロジェクト独立のagent workflow。作成・保守・実行の責務と出典・実証・権限を規定する。 単独導入時はpinしたcommitのuvxでCLI、GitHubでdocsを読む。 対象の`## hirastack`節（setup-hirastackが記録）を読む。 inventoryに--specを渡し、契約自身を文書に加えない（docs/配下のbundleでもcurrentになる）。"
+      "summary": "プロジェクト独立のagent workflow。作成・保守・実行の責務と出典・実証・権限を規定する。 単独導入時はpinしたcommitのuvxでCLI、GitHubでdocsを読む。 対象の`## hirastack`節（setup-hirastackが記録）を読む。 inventoryに--specを渡し、契約自身を文書に加えない（docs/配下のbundleでもcurrentになる）。 descriptionに起動条件（契約がまだない設計書の検証化）と、契約があるときの代わりのスキルを記載。"
     },
     {
       "path": "skills/maintain-design-verification/SKILL.md",
       "sha256": "86dfd3f1941385699d85b2d42eccdbc03aa5abfaae50a4fbac5de0e13a6ff8e5",
       "role": "normative",
       "review": "reviewed",
-      "summary": "プロジェクト独立のagent workflow。作成・保守・実行の責務と出典・実証・権限を規定する。 単独導入時はpinしたcommitのuvxでCLI、GitHubでdocsを読む。 対象の`## hirastack`節（setup-hirastackが記録）を読む。"
+      "summary": "プロジェクト独立のagent workflow。作成・保守・実行の責務と出典・実証・権限を規定する。 単独導入時はpinしたcommitのuvxでCLI、GitHubでdocsを読む。 対象の`## hirastack`節（setup-hirastackが記録）を読む。 descriptionに起動条件（設計書・引用文・入口の変化、auditのstale、追従の依頼）を記載。"
     },
     {
       "path": "skills/verify-design/SKILL.md",
       "sha256": "bd6dc0b70f54f2a38431dab5bac283f51592972fc0bafdef9588340c2b9fcbab",
       "role": "normative",
       "review": "reviewed",
-      "summary": "プロジェクト独立のagent workflow。作成・保守・実行の責務と出典・実証・権限を規定する。 単独導入時はpinしたcommitのuvxでCLI、GitHubでdocsを読む。 対象の`## hirastack`節（setup-hirastackが記録）を読む。"
+      "summary": "プロジェクト独立のagent workflow。作成・保守・実行の責務と出典・実証・権限を規定する。 単独導入時はpinしたcommitのuvxでCLI、GitHubでdocsを読む。 対象の`## hirastack`節（setup-hirastackが記録）を読む。 descriptionに起動条件（契約がある状態で設計どおりかを問われたとき）と、ただのテスト実行は対象外であることを記載。"
     },
     {
       "path": "skills/open-verified-pr/SKILL.md",
