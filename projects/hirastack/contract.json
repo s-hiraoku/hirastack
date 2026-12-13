@@ -60,7 +60,7 @@
       "sha256": "678ea988a0d2f6282955b0cf2ed24d2267d4f7b6baeee825cf9eaaac84c9545b",
       "role": "context",
       "review": "reviewed",
-      "summary": "hirastack内で唯一の適用先（自分自身）のscopeと再利用前提。self適用は全projectの品質やsandboxの証明ではない。"
+      "summary": "hirastack内で唯一の適用先（自分自身）のscopeと再利用前提。self適用は全projectの品質やsandboxの証明ではない。 6要件それぞれが証明するテストを名前で選ぶcheckに結び付き、全テストがどれかのcheckに入ることをRepositoryLayoutTestsが確かめると記載。"
     },
     {
       "path": "skills/setup-hirastack/SKILL.md",
