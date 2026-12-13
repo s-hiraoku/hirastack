@@ -1,3 +1,4 @@
+import ast
 import copy
 import json
 import os
@@ -445,15 +446,16 @@ class RepositoryLayoutTests(unittest.TestCase):
 
     def test_self_contract_runs_every_test_under_a_requirement(self):
         root = Path(__file__).resolve().parents[1]
-        spec = json.loads((root / "projects/hirastack/contract.json").read_text())
+        spec = json.loads((root / "projects/hirastack/contract.json").read_text(encoding="utf-8"))
         used = {key for req in spec["requirements"] if req["decision"] in {"accepted", "unresolved"} for key in req["checks"]}
         selectors = [arg for check in spec["checks"] if check["id"] in used for arg in check.get("argv", []) if arg.startswith("tests.")]
-
-        def ids(suite):
-            for item in suite:
-                yield from ids(item) if isinstance(item, unittest.TestSuite) else ["tests." + item.id()]
-
-        tests = set(ids(unittest.TestLoader().discover(str(root / "tests"))))
+        # Read test names from the source instead of importing: a broken test file then fails here with its own error.
+        tests = {
+            f"tests.{path.stem}.{node.name}.{item.name}"
+            for path in (root / "tests").glob("test*.py")
+            for node in ast.parse(path.read_text(encoding="utf-8")).body if isinstance(node, ast.ClassDef)
+            for item in node.body if isinstance(item, ast.FunctionDef) and item.name.startswith("test")
+        }
         covered = lambda test, selector: test == selector or test.startswith(selector + ".")
         self.assertEqual([s for s in selectors if not any(covered(t, s) for t in tests)], [], "a self-contract check names a test that no longer exists; rename it in projects/hirastack/contract.json")
         self.assertEqual(sorted(t for t in tests if not any(covered(t, s) for s in selectors)), [], "add each new test to the self-contract check of the requirement it proves (projects/hirastack/contract.json)")
