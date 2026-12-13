@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from hirastack.cli import Invalid, audit, digest, document_paths, execute_check, run, validate
+from hirastack.cli import Invalid, audit, digest, document_paths, execute_check, review_hints, run, validate
 
 
 class HarnessTests(unittest.TestCase):
@@ -59,6 +59,24 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(report["overall"], "incomplete")
         self.assertFalse((self.base / "evidence/save.log").exists())
         self.assertTrue(any("citation" in f for f in report["drift"]))
+
+    def test_review_hints_find_moved_text_and_never_write(self):
+        (self.root / "DESIGN.md").write_text("# Purpose\nNew intro.\nPersist before ACK.\n")
+        before = json.dumps(self.spec, sort_keys=True)
+        hints = review_hints(self.spec, self.root)
+        self.assertEqual(json.dumps(self.spec, sort_keys=True), before)
+        self.assertEqual(hints[0], {"kind": "document", "path": "DESIGN.md", "recorded_sha256": self.spec["documents"][0]["sha256"], "current_sha256": digest((self.root / "DESIGN.md").read_bytes())})
+        self.assertEqual(hints[1]["status"], "moved")
+        self.assertEqual(hints[1]["same_text_at"], [{"start": 3, "end": 3}])
+
+    def test_review_hints_show_changed_text_and_missing_files(self):
+        (self.root / "DESIGN.md").write_text("# Purpose\nACK before persist.\n")
+        changed = review_hints(self.spec, self.root)[1]
+        self.assertEqual((changed["status"], changed["text_now_at_recorded_lines"], changed["excerpt_sha256_now"]), ("changed", "ACK before persist.\n", digest(b"ACK before persist.\n")))
+        (self.root / "DESIGN.md").unlink()
+        hints = review_hints(self.spec, self.root)
+        self.assertIsNone(hints[0]["current_sha256"])
+        self.assertEqual(hints[1]["status"], "missing")
 
     def test_untracked_new_document_is_not_silently_omitted(self):
         (self.root / "new.md").write_text("new design")
@@ -235,8 +253,12 @@ class HarnessTests(unittest.TestCase):
         executed = cli("run", "--target", str(self.root), "--spec", str(spec_path), "--out", str(self.base / "executed"), "--execute")
         self.assertEqual(executed.returncode, 0, executed.stderr)
         self.assertEqual(json.loads((self.base / "executed/report.json").read_text())["overall"], "pass")
+        self.assertNotIn("review_hints", json.loads(cli("audit", "--target", str(self.root), "--spec", str(spec_path)).stdout))
         (self.root / "DESIGN.md").write_text("Design changed\n")
-        self.assertEqual(cli("audit", "--target", str(self.root), "--spec", str(spec_path)).returncode, 2)
+        stale = cli("audit", "--target", str(self.root), "--spec", str(spec_path))
+        self.assertEqual(stale.returncode, 2)
+        self.assertEqual([h["kind"] for h in json.loads(stale.stdout)["review_hints"]], ["document", "citation"])
+        self.assertEqual(json.loads(spec_path.read_text()), self.spec)
 
     def test_contract_inside_docs_can_be_current(self):
         # setup-hirastack recommends docs/design-verification/, which document discovery sweeps.
