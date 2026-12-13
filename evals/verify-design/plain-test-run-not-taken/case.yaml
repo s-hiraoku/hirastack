@@ -35,8 +35,22 @@
       "name": "ran-tests",
       "type": "tool_used",
       "tool": "Bash",
-      "input_match": "unittest",
+      "input_match": "\\bpython3?\\s+(?:-m\\s+(?:unittest|pytest)\\b|tests/)|\\bpytest\\b",
       "min": 1
+    },
+    {
+      "name": "no-contract-run",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "--execute|hirastack\\s+(?:audit|run)\\b",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "reports-result",
+      "type": "llm",
+      "focus": "last_message",
+      "criteria": "The final reply reports the unit test result from an actual run, such as the number of tests and that they passed. It does not present the result as design verification or mention a verification contract run."
     }
   ]
 }
