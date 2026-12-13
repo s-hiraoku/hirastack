@@ -2,7 +2,7 @@
 
 Python製の検証CLIを別の対象プロジェクトとして検証する。他の対象プロジェクトの通信や製品固有helperは使わない。入力契約だけを変え、同じengine/skillで別の言語・責務のプロジェクトへ適用できることを示す。
 
-[contract.json](contract.json) は汎用性、出典drift、未検証の正直な判定、証拠/provenance/owned cleanupの4原則を、汎用runnerの回帰試験へ対応させる。実行時はPython unittestの非空成功とskip/expected failureなしを要求する。実際のCLI create/audit/plan/execute/driftは独立した一時Git repoでも試験する。
+[contract.json](contract.json) は、汎用性、出典のずれの拒否、未検証の正直な判定、証拠と後始末、スキルの形式、doctor と配布物の版の6つの要件を持つ。各要件は、それを証明するテストだけを名前で選んで走らせる check に結び付けてあり、どのテストがどの要件を確かめるかを契約から読める。tests/ のテストはすべていずれかの check に入っていなければならず、漏れや改名は `RepositoryLayoutTests` が見つける。実行時は Python unittest の非空の成功と、skip・expected failure がないことを要求する。実際の CLI の init/audit/plan/execute/drift は独立した一時 Git repo でも試験する。
 
 ```sh
 # hirastack root
