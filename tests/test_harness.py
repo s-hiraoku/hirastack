@@ -467,6 +467,23 @@ class DoctorAndPackagingTests(unittest.TestCase):
         self.assertFalse(skills["skill maintain-formal-verification-skill"]["ok"])
         self.assertTrue(all(not c["required"] for c in skills.values()))
 
+    def test_doctor_names_the_pstack_skills_samwise_gardening_lacks(self):
+        from hirastack.cli import SKILLS_NEEDED_BY, doctor
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            # claude.ai syncs organization plugins here; it is an install, not a marketplace clone.
+            synced = base / "home/.claude/plugins/synced/org_project/pstack/skills"
+            for name in SKILLS_NEEDED_BY["samwise-gardening"]:
+                if name != "no-prose":
+                    (synced / name).mkdir(parents=True)
+                    (synced / name / "SKILL.md").write_text(f"---\nname: {name}\n---\n")
+            result = doctor(None, base / "home")
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["missing_pstack_skills"], {"open-verified-pr": ["statechart"], "samwise-gardening": ["no-prose"]})
+        used_by = {c["name"]: c["used_by"] for c in result["checks"] if c["name"].startswith("skill ")}
+        self.assertEqual(used_by["skill no-prose"], "samwise-gardening")
+        self.assertEqual(used_by["skill maintain-formal-verification-skill"], "open-verified-pr, samwise-gardening")
+
     def test_doctor_fails_only_on_a_missing_required_tool(self):
         with tempfile.TemporaryDirectory() as temp:
             empty = Path(temp)

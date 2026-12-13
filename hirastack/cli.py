@@ -493,12 +493,18 @@ def run(spec, root, out, execute, spec_hash, bundle=None, contract=None):
 REQUIRED_TOOLS = ("git", "ps")
 # Used only by open-verified-pr when a project has TLA+ models: tla-ts runs on Node, pstack's statechart runs Java TLC.
 OPTIONAL_TOOLS = {"node": ["node", "--version"], "npx": ["npx", "--version"], "java": ["java", "-version"]}
-OPTIONAL_SKILLS = ("statechart", "create-formal-verification-skill", "maintain-formal-verification-skill")
+# pstack skills each hirastack skill hands off to. open-verified-pr needs them only when the project has formal checks;
+# samwise-gardening stops before its pass when any of its seven is missing.
+SKILLS_NEEDED_BY = {
+    "open-verified-pr": ("statechart", "create-formal-verification-skill", "maintain-formal-verification-skill"),
+    "samwise-gardening": ("correct", "no-comments", "no-prose", "create-verification-skill", "create-formal-verification-skill", "maintain-formal-verification-skill", "poteto-mode"),
+}
+OPTIONAL_SKILLS = tuple(dict.fromkeys(name for names in SKILLS_NEEDED_BY.values() for name in names))
 
 
 SKILL_DIRS = (".agents/skills", ".claude/skills", ".cursor/skills", ".codex/skills", ".gemini/skills", ".github/skills", ".copilot/skills", ".opencode/skills")
 # Installed plugin copies only. Marketplace clones (for example ~/.claude/plugins/marketplaces) are not installs.
-PLUGIN_CACHES = (".claude/plugins/cache", ".codex/plugins/cache", ".copilot/installed-plugins", ".cursor/plugins")
+PLUGIN_CACHES = (".claude/plugins/cache", ".claude/plugins/synced", ".codex/plugins/cache", ".copilot/installed-plugins", ".cursor/plugins")
 
 
 def skill_roots(target, home):
@@ -540,10 +546,12 @@ def doctor(target=None, home=None):
         ok, detail = tool_version(argv) if shutil.which(argv[0]) else (False, "not on PATH")
         checks.append({"name": name, "required": False, "ok": ok, "detail": detail, "used_by": "open-verified-pr"})
     roots = skill_roots(target, home)
-    for name in OPTIONAL_SKILLS:
-        found = find_skill(roots, name)
-        checks.append({"name": f"skill {name}", "required": False, "ok": bool(found), "detail": found[0] if found else "not found in " + ", ".join(map(str, roots)) if roots else "no skill directories found", "used_by": "open-verified-pr"})
-    return {"ok": all(c["ok"] for c in checks if c["required"]), "checks": checks}
+    found = {name: find_skill(roots, name) for name in OPTIONAL_SKILLS}
+    for name, paths in found.items():
+        users = ", ".join(skill for skill, names in SKILLS_NEEDED_BY.items() if name in names)
+        checks.append({"name": f"skill {name}", "required": False, "ok": bool(paths), "detail": paths[0] if paths else "not found in " + ", ".join(map(str, roots)) if roots else "no skill directories found", "used_by": users})
+    missing = {skill: [name for name in names if not found[name]] for skill, names in SKILLS_NEEDED_BY.items()}
+    return {"ok": all(c["ok"] for c in checks if c["required"]), "checks": checks, "missing_pstack_skills": missing}
 
 
 def main(argv=None):
