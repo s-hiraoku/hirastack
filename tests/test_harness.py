@@ -475,10 +475,10 @@ class RepositoryLayoutTests(unittest.TestCase):
         selectors = [arg for check in spec["checks"] if check["id"] in used for arg in check.get("argv", []) if arg.startswith("tests.")]
         # Read test names from the source instead of importing: a broken test file then fails here with its own error.
         tests = {
-            f"tests.{path.stem}.{node.name}.{item.name}"
-            for path in (root / "tests").glob("test*.py")
+            "tests." + ".".join(path.relative_to(root / "tests").with_suffix("").parts) + f".{node.name}.{item.name}"
+            for path in (root / "tests").rglob("test*.py")
             for node in ast.parse(path.read_text(encoding="utf-8")).body if isinstance(node, ast.ClassDef)
-            for item in node.body if isinstance(item, ast.FunctionDef) and item.name.startswith("test")
+            for item in node.body if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name.startswith("test")
         }
         covered = lambda test, selector: test == selector or test.startswith(selector + ".")
         self.assertEqual([s for s in selectors if not any(covered(t, s) for t in tests)], [], "a self-contract check names a test that no longer exists; rename it in projects/hirastack/contract.json")
