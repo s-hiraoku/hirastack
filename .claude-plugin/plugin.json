@@ -25,6 +25,7 @@
     "./skills/open-verified-pr",
     "./skills/samwise-getting-started",
     "./skills/samwise-gardening",
-    "./skills/samwise-survey"
+    "./skills/samwise-survey",
+    "./skills/animated-infographic-video"
   ]
 }

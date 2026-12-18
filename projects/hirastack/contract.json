@@ -15,10 +15,10 @@
     },
     {
       "path": "README.md",
-      "sha256": "8c44806d8e3ae83cc678f4ae7b32292f571177af1014ed2d00481e56d8897a67",
+      "sha256": "60eeaa28cc78c068699d9130da51839edf71e6d5bb5956a2815dbebcee6e31e8",
       "role": "normative",
       "review": "reviewed",
-      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、9ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。 staleのauditが出すreview_hints（moved/changed/past_end/missing）と、CLIは契約を書き換えないことを記載。"
+      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、9ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。 一度古い版に置き換わったREADMEを直前の版に戻し、animated-infographic-videoのリファレンス・前提・evalケースを追加。 staleのauditが出すreview_hints（moved/changed/past_end/missing）と、CLIは契約を書き換えないことを記載。"
     },
     {
       "path": "THIRD_PARTY.md",
@@ -57,10 +57,10 @@
     },
     {
       "path": "projects/hirastack/README.md",
-      "sha256": "0cfd36d140ad023b661378a247abaf6549ddbc34773e35c36e3ee67108e089bf",
+      "sha256": "678ea988a0d2f6282955b0cf2ed24d2267d4f7b6baeee825cf9eaaac84c9545b",
       "role": "context",
       "review": "reviewed",
-      "summary": "hirastack内で唯一の適用先（自分自身）のscopeと再利用前提。self適用は全projectの品質やsandboxの証明ではない。"
+      "summary": "hirastack内で唯一の適用先（自分自身）のscopeと再利用前提。self適用は全projectの品質やsandboxの証明ではない。 6要件それぞれが証明するテストを名前で選ぶcheckに結び付き、全テストがどれかのcheckに入ることをRepositoryLayoutTestsが確かめると記載。"
     },
     {
       "path": "skills/setup-hirastack/SKILL.md",
@@ -124,6 +124,13 @@
       "role": "normative",
       "review": "reviewed",
       "summary": "samwiseの棚卸し。対象リポジトリをコードの形からagentの判断までの7層で見て、各行が合否を返すシェルのコマンドの台帳(既定docs/samwise/ledger.md、git check-ignoreで除外なら止めて聞く)に残す。既存の台帳はコマンドを回して状態だけ更新し、判断は行を書く1回に限る。形式検証ごとにCIで回るかと同期commitからのずれの2行(同期commitは記録があればそこから読み、無ければ行に書いてgardeningが動かす)。再surveyは既存の行が覆わない穴だけ足す。2回回して結果が変わる行は手動にする。手動の行を自動で合格にしない。読むだけで書くのは台帳だけ。 2回の実行で安定しても正しいとは限らないので、pass行は作業用コピーで安全策を外してfailすることを一度確かめ、CIの行は依存の宣言でなくCIの呼び出しを、複数対象の行は対象ごとに確かめる。"
+    },
+    {
+      "path": "skills/animated-infographic-video/SKILL.md",
+      "sha256": "3c48e2b8275bb52ce0c65559d85e9b7c45fac0182fdd9f325aa717d939e953a0",
+      "role": "context",
+      "review": "reviewed",
+      "summary": "文章をカード図解のアニメーション（MP4/GIF）にするスキル。HTML/CSS/SVGの図解をwindow.render(t)で決定論的に描き、puppeteer-coreとffmpegでレンダリングし、中盤フレームを目視確認する。設計検証とは独立で、hirastackの契約やCLIを使わない。"
     }
   ],
   "requirements": [
@@ -132,7 +139,7 @@
       "title": "プロジェクト独立",
       "statement": "汎用runner/skillsと対象固有の契約・helperを分離し、異なるoriginと言語の対象を同じCLIで扱う。",
       "rationale": "ある対象プロジェクトの要件や文書を汎用部・他projectへ持ち込まない。",
-      "scope": "tests/のPython回帰と独立一時Git repoの実CLI経路。全projectの設計抽出正当性や悪意あるcode隔離は対象外。",
+      "scope": "要件ごとに選んだtests/のPython回帰と独立一時Git repoの実CLI経路。全projectの設計抽出正当性や悪意あるcode隔離は対象外。",
       "decision": "accepted",
       "citations": [
         {
@@ -149,7 +156,7 @@
         }
       ],
       "checks": [
-        "python-regressions"
+        "self-independence"
       ]
     },
     {
@@ -157,7 +164,7 @@
       "title": "出典driftと未レビューdraftを拒否",
       "statement": "設計書/引用/追加削除/originを点検し、staleと空要件を実行前に拒否する。",
       "rationale": "古い設計根拠を使った誤った合格を防ぐ。",
-      "scope": "tests/のPython回帰と独立一時Git repoの実CLI経路。全projectの設計抽出正当性や悪意あるcode隔離は対象外。",
+      "scope": "要件ごとに選んだtests/のPython回帰と独立一時Git repoの実CLI経路。全projectの設計抽出正当性や悪意あるcode隔離は対象外。",
       "decision": "accepted",
       "citations": [
         {
@@ -174,7 +181,7 @@
         }
       ],
       "checks": [
-        "python-regressions"
+        "self-drift-refusal"
       ]
     },
     {
@@ -182,7 +189,7 @@
       "title": "不完全な証拠を合格にしない",
       "statement": "manual/open conflict/skip/TODO/zero tests/環境不足を成功へ推定しない。",
       "rationale": "部分的成功を全体適合と誤認しない。",
-      "scope": "tests/のPython回帰と独立一時Git repoの実CLI経路。全projectの設計抽出正当性や悪意あるcode隔離は対象外。",
+      "scope": "要件ごとに選んだtests/のPython回帰と独立一時Git repoの実CLI経路。全projectの設計抽出正当性や悪意あるcode隔離は対象外。",
       "decision": "accepted",
       "citations": [
         {
@@ -199,7 +206,7 @@
         }
       ],
       "checks": [
-        "python-regressions"
+        "self-honest-outcomes"
       ]
     },
     {
@@ -207,7 +214,7 @@
       "title": "証拠・cleanup・実行対象の同一性",
       "statement": "新しいevidenceを保存し、owned group終了確認後にscratchを消し、target/runner/helperの途中変更で合格を無効にする。",
       "rationale": "証拠の喪失、未終了work、別codeのhashを記録した誤適合を防ぐ。",
-      "scope": "tests/のPython回帰と独立一時Git repoの実CLI経路。全projectの設計抽出正当性や悪意あるcode隔離は対象外。",
+      "scope": "要件ごとに選んだtests/のPython回帰と独立一時Git repoの実CLI経路。全projectの設計抽出正当性や悪意あるcode隔離は対象外。",
       "decision": "accepted",
       "citations": [
         {
@@ -224,7 +231,7 @@
         }
       ],
       "checks": [
-        "python-regressions"
+        "self-evidence-cleanup"
       ]
     },
     {
@@ -232,7 +239,7 @@
       "title": "全スキルの形式とevalの網羅",
       "statement": "plugin manifestが全スキルを挙げ、各スキルが形式の検査を通り、振る舞いを確かめるevalケースを持つ。",
       "rationale": "スキルの追加・改名・参照切れを利用者より先に見つけ、振る舞いを確かめる手段のないスキルを残さない。",
-      "scope": "hirastack skillsの静的検査。振る舞いevalの実行と採点は対象外。",
+      "scope": "hirastack skillsの静的検査と、その検査自身の回帰試験。振る舞いevalの実行と採点は対象外。",
       "decision": "accepted",
       "citations": [
         {
@@ -243,29 +250,177 @@
         }
       ],
       "checks": [
-        "skill-structure"
+        "skill-structure",
+        "self-skill-checker"
+      ]
+    },
+    {
+      "id": "SELF-006",
+      "title": "doctorは報告だけ、配布物の版は一致",
+      "statement": "doctorは必須ツールの欠落だけで失敗し、何もインストール・変更しない。plugin manifestは全スキルを挙げ、その版はpyproject.tomlと一致する。",
+      "rationale": "利用者の環境を勝手に変えず、版を上げ忘れたpluginが利用者に届かない事故を防ぐ。",
+      "scope": "偽のPATHとホームでのdoctorの回帰試験と、manifestと版の照合。各agentの実際のplugin配置の網羅は対象外。",
+      "decision": "accepted",
+      "citations": [
+        {
+          "path": "docs/architecture.md",
+          "start": 29,
+          "end": 29,
+          "excerpt_sha256": "e8b4895ca59bac482c2cb3af656ab92b2e7162fc410f9a634b8d4c110329062b"
+        },
+        {
+          "path": "AGENTS.md",
+          "start": 12,
+          "end": 12,
+          "excerpt_sha256": "bcbdcd1ade82e8d0225e954950a0b788d756b6ff02e3cd04550427dcf8958cb8"
+        }
+      ],
+      "checks": [
+        "self-doctor-packaging"
       ]
     }
   ],
   "checks": [
     {
-      "id": "python-regressions",
+      "id": "self-independence",
       "kind": "command",
       "tier": "integration",
       "argv": [
         "python3",
         "-m",
         "unittest",
-        "discover",
-        "-s",
-        "tests",
-        "-v"
+        "-v",
+        "tests.test_harness.HarnessTests.test_generic_cli_create_audit_plan_execute_and_detect_drift",
+        "tests.test_harness.HarnessTests.test_wrong_repository_cannot_pass",
+        "tests.test_harness.HarnessTests.test_ssh_origin_is_equivalent_to_https",
+        "tests.test_harness.HarnessTests.test_valid_tap_records_count",
+        "tests.test_harness.HarnessTests.test_python_unittest_nonempty_summary_is_recorded",
+        "tests.test_harness.ProtocolTests.test_junit_counts_testcases",
+        "tests.test_harness.ProtocolTests.test_jest_counts_assertions",
+        "tests.test_harness.ProtocolTests.test_go_counts_test_events",
+        "tests.test_harness.ProtocolTests.test_cargo_sums_binaries",
+        "tests.test_harness.RepositoryLayoutTests"
       ],
       "cwd": ".",
       "timeout_seconds": 120,
       "protocol": "python-unittest",
-      "proves": "tests/のoutcome回帰（runnerとskills検査）。別originの一時Git repoを実CLIでinit→draft拒否→audit→plan→execute→設計drift拒否し、process group/証拠/途中helper変更/skip/TODOも確認する。",
+      "proves": "別originの一時Git repoを実CLIでinit→audit→plan→executeし、TAP・unittest・JUnit・Jest・go test・cargoの集計を同じrunnerで読み、projects/が自己契約だけを持ち、自己契約がtests/の全テストをどれかのcheckで実行することを確かめる。",
       "limitations": "合成一時Git repoとowned local process。全OS/実service/悪意あるcommandのsandbox/全設計解釈の証明ではない。POSIX ps観測可能な環境を要求。"
+    },
+    {
+      "id": "self-drift-refusal",
+      "kind": "command",
+      "tier": "integration",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_harness.HarnessTests.test_changed_document_blocks_before_command",
+        "tests.test_harness.HarnessTests.test_untracked_new_document_is_not_silently_omitted",
+        "tests.test_harness.HarnessTests.test_non_markdown_doc_asset_is_inventoried",
+        "tests.test_harness.HarnessTests.test_wrong_repository_cannot_pass",
+        "tests.test_harness.HarnessTests.test_malformed_contracts_are_refused",
+        "tests.test_harness.HarnessTests.test_citation_hash_uses_original_crlf_bytes",
+        "tests.test_harness.HarnessTests.test_contract_inside_docs_can_be_current",
+        "tests.test_harness.HarnessTests.test_contract_listing_itself_is_refused",
+        "tests.test_harness.HarnessTests.test_generic_cli_create_audit_plan_execute_and_detect_drift"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 120,
+      "protocol": "python-unittest",
+      "proves": "設計書の変更・未レビューの新文書・docs配下の非Markdown資産・origin違い・不正な契約・引用hash（CRLFを含む）・契約自身の掲載をauditが見つけ、未レビューdraftと設計drift後の実行を拒否する。",
+      "limitations": "合成一時Git repoとowned local process。全OS/実service/悪意あるcommandのsandbox/全設計解釈の証明ではない。POSIX ps観測可能な環境を要求。"
+    },
+    {
+      "id": "self-honest-outcomes",
+      "kind": "command",
+      "tier": "integration",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_harness.HarnessTests.test_manual_requirement_cannot_inherit_command_pass",
+        "tests.test_harness.HarnessTests.test_plan_never_executes",
+        "tests.test_harness.HarnessTests.test_open_semantic_conflict_blocks_success",
+        "tests.test_harness.HarnessTests.test_failed_assertion_is_failure",
+        "tests.test_harness.HarnessTests.test_missing_runtime_is_blocked",
+        "tests.test_harness.HarnessTests.test_tap_skip_is_not_a_pass",
+        "tests.test_harness.HarnessTests.test_empty_suite_is_not_a_pass",
+        "tests.test_harness.HarnessTests.test_node_tap_exit_zero_without_totals_is_not_proof",
+        "tests.test_harness.HarnessTests.test_unresolved_requirement_is_never_passed_by_green_checks",
+        "tests.test_harness.HarnessTests.test_todo_cannot_pass_even_when_other_tests_pass",
+        "tests.test_harness.HarnessTests.test_inconsistent_tap_totals_cannot_pass",
+        "tests.test_harness.HarnessTests.test_python_unittest_empty_or_skipped_is_not_passed",
+        "tests.test_harness.ProtocolTests"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 120,
+      "protocol": "python-unittest",
+      "proves": "manual・open conflict・unresolved・plan only・失敗・runtime不足・skip・TODO・0件・集計なし/不整合・レポート欠落を、どのprotocolでも合格にしない。",
+      "limitations": "合成一時Git repoとowned local process。全OS/実service/悪意あるcommandのsandbox/全設計解釈の証明ではない。POSIX ps観測可能な環境を要求。"
+    },
+    {
+      "id": "self-evidence-cleanup",
+      "kind": "command",
+      "tier": "integration",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_harness.HarnessTests.test_success_records_evidence_and_target_identity",
+        "tests.test_harness.HarnessTests.test_evidence_is_never_overwritten",
+        "tests.test_harness.HarnessTests.test_target_mutation_during_verification_invalidates_pass",
+        "tests.test_harness.HarnessTests.test_path_escape_and_symlink_escape_are_refused",
+        "tests.test_harness.HarnessTests.test_timeout_terminates_owned_child_and_preserves_log",
+        "tests.test_harness.HarnessTests.test_scratch_is_canonical_private_and_cleaned_but_logs_survive",
+        "tests.test_harness.HarnessTests.test_declared_environment_override_is_executed_and_recorded",
+        "tests.test_harness.HarnessTests.test_cleanup_uncertainty_blocks_and_preserves_scratch",
+        "tests.test_harness.HarnessTests.test_helper_change_invalidates_execution_provenance",
+        "tests.test_harness.HarnessTests.test_outputs_in_evidence_under_bundle_are_not_helpers",
+        "tests.test_harness.HarnessTests.test_exited_parent_does_not_leave_running_child"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 120,
+      "protocol": "python-unittest",
+      "proves": "新しいevidenceへ保存して上書きせず、target identityを記録し、timeoutと終了した親の子を止め、owned group終了を確認できたときだけscratchを消し、target・helperの途中変更とpath escapeを拒否する。",
+      "limitations": "合成一時Git repoとowned local process。全OS/実service/悪意あるcommandのsandbox/全設計解釈の証明ではない。POSIX ps観測可能な環境を要求。"
+    },
+    {
+      "id": "self-skill-checker",
+      "kind": "command",
+      "tier": "integration",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_skills"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "protocol": "python-unittest",
+      "proves": "skills検査そのものが、名前の不一致・壊れたリンク・manifestの漏れ・呼び出し方針の食い違い・evalケースの欠落と不正な形式を見つけ、正しいリポジトリを通す。",
+      "limitations": "合成した一時リポジトリでの検査。スキルの振る舞いはclaude plugin evalの結果でしか示せない。"
+    },
+    {
+      "id": "self-doctor-packaging",
+      "kind": "command",
+      "tier": "integration",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_harness.DoctorAndPackagingTests"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "protocol": "python-unittest",
+      "proves": "doctorが必須ツールの欠落だけで失敗し、任意のスキルを対象とpluginのcacheから見つけ、何もインストールしない。plugin.jsonが全スキルを挙げ、その版がpyproject.tomlと一致する。",
+      "limitations": "偽のPATHとホームでの検査。実際のagentごとのplugin配置の網羅は保証しない。"
     },
     {
       "id": "skill-structure",
