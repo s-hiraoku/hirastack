@@ -127,10 +127,10 @@
     },
     {
       "path": "skills/animated-infographic-video/SKILL.md",
-      "sha256": "f76cdfd0a55cb89bdae7ad2095543a10db2a480140ae63a92a9ef242e81b1d21",
+      "sha256": "e2b8ffeb5baeceb09b0d8e07937d7a79d5e1182e238f385c7bf59c3b11ba6c3e",
       "role": "context",
       "review": "reviewed",
-      "summary": "文章をカード図解のアニメーション（MP4/GIF）にするスキル。HTML/CSS/SVGの図解をwindow.render(t)で決定論的に描き、puppeteer-coreとffmpegでレンダリングし、中盤フレームを目視確認する。設計検証とは独立で、hirastackの契約やCLIを使わない。"
+      "summary": "文章をカード図解のアニメーション（MP4/GIF）にするスキル。HTML/CSS/SVGの図解をwindow.render(t)で決定論的に描き（基本Light、THEME=darkでDark）、puppeteer-coreとffmpegでレンダリングし、中盤フレームを目視確認する。設計検証とは独立で、hirastackの契約やCLIを使わない。"
     }
   ],
   "requirements": [

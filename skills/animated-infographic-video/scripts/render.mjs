@@ -2,7 +2,7 @@
 // Render a deterministic HTML animation to MP4 + GIF.
 // Usage: node render.mjs <index.html> <out-prefix> [seconds] [fps]
 // The page must expose window.render(tSeconds) and be sized 1080x1350
-// (override with WIDTH/HEIGHT env). Requires puppeteer-core and a
+// (override with WIDTH/HEIGHT env). THEME=dark renders the dark theme (default light). Requires puppeteer-core and a
 // Chromium binary (CHROME_PATH env, else playwright cache lookup).
 import puppeteer from 'puppeteer-core';
 import { execFileSync } from 'node:child_process';
@@ -33,7 +33,9 @@ mkdirSync(framesDir, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: findChrome(), args: ['--no-sandbox', '--disable-gpu', '--font-render-hinting=none'] });
 const page = await browser.newPage();
 await page.setViewport({ width, height, deviceScaleFactor: 1 });
-await page.goto('file://' + path.resolve(htmlArg), { waitUntil: 'networkidle0' });
+const theme = process.env.THEME || 'light';
+if (!['light', 'dark'].includes(theme)) { console.error('THEME must be light or dark'); process.exit(1); }
+await page.goto('file://' + path.resolve(htmlArg) + '?theme=' + theme, { waitUntil: 'networkidle0' });
 const total = Math.round(seconds * fps);
 for (let f = 0; f < total; f++) {
   await page.evaluate(t => window.render(t), f / fps);

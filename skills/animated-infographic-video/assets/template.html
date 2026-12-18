@@ -1,38 +1,45 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><style>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><script>
+// Theme: light by default. ?theme=dark or <html data-theme="dark"> switches to dark. render.mjs passes THEME as ?theme=.
+document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')||document.documentElement.dataset.theme||'light';
+</script><style>
+:root{--bg:#f6f7fb;--fg:#1a2233;--muted:#5d6b88;--sub:#4a5672;--card:#ffffff;--line:#dde3ee;--box:#eef2f9;--boxline:#b8c4da;--badge:#ffffff;--badge-fg:#a35a00;--badge-ok:#1c7a4b;--cap:#3a4560;--red:#d23c2a;--rule-end:#c9d3e6;
+ --amber:#d98200;--blue:#2f6fdb;--green:#1f9a5c;--redc:#d8453a;--dot:#2f6fdb;--dot-ok:#1f9a5c;--bar-dim:#d3dbea}
+[data-theme="dark"]{--bg:#141824;--fg:#eef1f8;--muted:#8ea2c9;--sub:#aeb9d4;--card:#1d2436;--line:#2e3a56;--box:#232d47;--boxline:#46587e;--badge:#2c3854;--badge-fg:#ffd9a0;--badge-ok:#9fe8c1;--cap:#c3cbdf;--red:#ff8a7a;--rule-end:#3b4a6b;
+ --amber:#ffb454;--blue:#6ea8ff;--green:#9fe8c1;--redc:#ff8a7a;--dot:#6ea8ff;--dot-ok:#9fe8c1;--bar-dim:#33415f}
 *{box-sizing:border-box;margin:0;padding:0}
-body{width:1080px;height:1350px;background:#141824;font-family:"Noto Sans CJK JP",sans-serif;color:#eef1f8;overflow:hidden}
+body{width:1080px;height:1350px;background:var(--bg);font-family:"Noto Sans CJK JP",sans-serif;color:var(--fg);overflow:hidden}
 .wrap{padding:40px 44px 28px}
 header{display:flex;align-items:flex-end;gap:20px}
-.kicker{font-size:19px;letter-spacing:6px;color:#8ea2c9}
+.kicker{font-size:19px;letter-spacing:6px;color:var(--muted)}
 h1{font-size:54px;font-weight:700;line-height:1.15;margin-top:6px}
-h1 .accent{color:#ffb454}
-.sub{margin-left:auto;text-align:right;font-size:19px;color:#aeb9d4;line-height:1.6}
-.rule{height:2px;background:linear-gradient(90deg,#ffb454,#3b4a6b);margin:24px 0 22px;border-radius:2px}
+h1 .accent{color:var(--amber)}
+.sub{margin-left:auto;text-align:right;font-size:19px;color:var(--sub);line-height:1.6}
+.rule{height:2px;background:linear-gradient(90deg,var(--amber),var(--rule-end));margin:24px 0 22px;border-radius:2px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.card{position:relative;display:flex;gap:14px;background:#1d2436;border:1px solid #2e3a56;border-radius:24px;padding:18px;height:172px;overflow:hidden;will-change:transform,opacity}
+.card{position:relative;display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;height:172px;overflow:hidden;will-change:transform,opacity}
 .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
 .num{flex:none;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--c);color:var(--c);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700}
 .body{flex:1;min-width:0}
 .tag{font-size:14px;letter-spacing:2px;color:var(--c)}
 .card h2{font-size:25px;font-weight:700;white-space:nowrap;margin:3px 0 7px}
-.cap{font-size:18px;line-height:1.55;color:#c3cbdf}
-.cap .red{color:#ff8a7a}
+.cap{font-size:18px;line-height:1.55;color:var(--cap)}
+.cap .red{color:var(--red)}
 .stage{flex:none;width:168px;position:relative}
-.box{position:absolute;border:1.5px solid #46587e;border-radius:12px;background:#232d47;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;white-space:nowrap;padding:0 8px}
-.badge{position:absolute;font-size:14.5px;font-weight:700;padding:3px 11px;border-radius:999px;background:#2c3854;color:#ffd9a0;border:1px solid #46587e;white-space:nowrap;z-index:3}
-.badge.ok{color:#9fe8c1}
-.dot{position:absolute;width:14px;height:14px;border-radius:50%;background:#6ea8ff;border:2px solid #141824;z-index:2}
+.box{position:absolute;border:1.5px solid var(--boxline);border-radius:12px;background:var(--box);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;white-space:nowrap;padding:0 8px}
+.badge{position:absolute;font-size:14.5px;font-weight:700;padding:3px 11px;border-radius:999px;background:var(--badge);color:var(--badge-fg);border:1px solid var(--boxline);white-space:nowrap;z-index:3}
+.badge.ok{color:var(--badge-ok)}
+.dot{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--dot);border:2px solid var(--bg);z-index:2}
 .big{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .big .n{font-size:44px;font-weight:700;color:var(--c);line-height:1}
-.big .u{font-size:16px;color:#aeb9d4;margin-top:6px}
-.foot{display:flex;justify-content:space-between;margin-top:22px;font-size:17px;color:#8ea2c9}
+.big .u{font-size:16px;color:var(--sub);margin-top:6px}
+.foot{display:flex;justify-content:space-between;margin-top:22px;font-size:17px;color:var(--muted)}
 </style></head><body><div class="wrap">
 <header><div><div class="kicker">FORMAL METHODS</div><h1>形式手法、<span class="accent">争いの火種</span>12選</h1></div>
 <div class="sub">AIが証明を大量に書ける時代に<br>何が割れているのか</div></header>
 <div class="rule"></div><div class="grid" id="grid"></div>
 <div class="foot"><div>主張と反論を、流れで読む図解</div><div>@2020_hira</div></div></div>
 <script>
-const colors=['#ffb454','#6ea8ff','#9fe8c1','#ff8a7a'];
+const colors=['var(--amber)','var(--blue)','var(--green)','var(--redc)'];
 // type: vs / count / flow / scan / morph / stack / cycle / balance / rings / question
 const cards=[
 {type:'vs',title:'Leanが通った',tag:'証明',a:'Lean',b:'理解?',ba:'通過',bb:'理解した?',cap:"コンパイルできた証拠と、<span class='red'>理解した証明</span>は別物か"},
@@ -55,15 +62,15 @@ cards.forEach((c,i)=>{
  if(c.type==='vs') stage=`<div class="box" style="left:0;top:52px;width:72px;height:44px">${c.a}</div><div class="box" style="right:0;top:52px;width:72px;height:44px">${c.b}</div><div class="dot"></div><div class="badge"></div>`;
  else if(c.type==='count') stage=`<div class="big"><div class="n">0</div><div class="u">${c.unit}</div></div><div class="badge" style="right:0;top:0"></div>`;
  else if(c.type==='flow') stage=`<div class="box" style="left:50%;transform:translateX(-50%);top:0;width:104px;height:40px">${c.a}</div><div class="box" style="left:50%;transform:translateX(-50%);bottom:0;width:104px;height:40px">${c.b}</div><div class="dot" style="left:50%;margin-left:-7px"></div><div class="badge" style="left:50%;top:50%"></div>`;
- else if(c.type==='scan') stage=`<div class="box" style="left:8px;right:8px;top:34px;height:76px;align-items:flex-start;padding-top:10px">${c.a}</div><div class="scanline" style="position:absolute;left:12px;right:12px;height:3px;background:#6ea8ff;border-radius:2px;box-shadow:0 0 12px #6ea8ff"></div><div class="badge" style="right:0;top:0"></div>`;
+ else if(c.type==='scan') stage=`<div class="box" style="left:8px;right:8px;top:34px;height:76px;align-items:flex-start;padding-top:10px">${c.a}</div><div class="scanline" style="position:absolute;left:12px;right:12px;height:3px;background:var(--blue);border-radius:2px;box-shadow:0 0 12px var(--blue)"></div><div class="badge" style="right:0;top:0"></div>`;
  else if(c.type==='morph') stage=`<div class="box morphA" style="left:50%;top:44px;transform:translateX(-50%);width:150px;height:52px">${c.a}</div><div class="box morphB" style="left:50%;top:44px;transform:translateX(-50%);width:150px;height:52px">${c.b}</div><div class="badge" style="left:50%;top:4px"></div>`;
  else if(c.type==='stack') stage=`<div class="lines" style="position:absolute;left:14px;right:14px;top:30px"></div><div class="badge" style="right:0;top:0"></div>`;
- else if(c.type==='cycle') stage=`<div class="ring" style="position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px 0 0 -52px;border:2px dashed #46587e;border-radius:50%"></div><div class="box" style="left:50%;top:2px;transform:translateX(-50%);width:72px;height:36px">${c.a}</div><div class="box" style="left:50%;bottom:2px;transform:translateX(-50%);width:72px;height:36px">${c.b}</div><div class="dot"></div><div class="badge" style="left:50%;top:50%"></div>`;
- else if(c.type==='balance') stage=`<div class="beam" style="position:absolute;left:8px;right:8px;top:64px;height:4px;background:#46587e;border-radius:2px;transform-origin:center"></div><div class="box panL" style="left:0;top:76px;width:76px;height:40px">${c.a}</div><div class="box panR" style="right:0;top:76px;width:76px;height:40px">${c.b}</div><div class="badge" style="left:50%;top:8px"></div>`;
- else if(c.type==='rings') stage=`<div class="ring1" style="position:absolute;left:50%;top:50%;border:2px solid #46587e;border-radius:50%"></div><div class="ring2" style="position:absolute;left:50%;top:50%;border:2px solid #6ea8ff;border-radius:50%"></div><div class="box" style="left:50%;top:50%;transform:translate(-50%,-50%);width:92px;height:40px">${c.a}</div><div class="badge" style="right:0;top:0"></div>`;
+ else if(c.type==='cycle') stage=`<div class="ring" style="position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px 0 0 -52px;border:2px dashed var(--boxline);border-radius:50%"></div><div class="box" style="left:50%;top:2px;transform:translateX(-50%);width:72px;height:36px">${c.a}</div><div class="box" style="left:50%;bottom:2px;transform:translateX(-50%);width:72px;height:36px">${c.b}</div><div class="dot"></div><div class="badge" style="left:50%;top:50%"></div>`;
+ else if(c.type==='balance') stage=`<div class="beam" style="position:absolute;left:8px;right:8px;top:64px;height:4px;background:var(--boxline);border-radius:2px;transform-origin:center"></div><div class="box panL" style="left:0;top:76px;width:76px;height:40px">${c.a}</div><div class="box panR" style="right:0;top:76px;width:76px;height:40px">${c.b}</div><div class="badge" style="left:50%;top:8px"></div>`;
+ else if(c.type==='rings') stage=`<div class="ring1" style="position:absolute;left:50%;top:50%;border:2px solid var(--boxline);border-radius:50%"></div><div class="ring2" style="position:absolute;left:50%;top:50%;border:2px solid var(--blue);border-radius:50%"></div><div class="box" style="left:50%;top:50%;transform:translate(-50%,-50%);width:92px;height:40px">${c.a}</div><div class="badge" style="right:0;top:0"></div>`;
  else if(c.type==='question') stage=`<div class="big"><div class="n q">?</div><div class="u">証明とは</div></div><div class="badge" style="right:0;top:0"></div>`;
  d.innerHTML=`<div class="num">${i+1}</div><div class="body"><div class="tag">${c.tag}</div><h2>${c.title}</h2><div class="cap">${c.cap}</div></div><div class="stage">${stage}</div>`;
- if(c.type==='stack'){const L=d.querySelector('.lines');for(let k=0;k<7;k++){const r=document.createElement('div');r.style.cssText=`height:9px;border-radius:5px;background:${k%3?'#33415f':'#6ea8ff'};margin-bottom:8px;width:${55+((k*37)%45)}%`;L.appendChild(r);}}
+ if(c.type==='stack'){const L=d.querySelector('.lines');for(let k=0;k<7;k++){const r=document.createElement('div');r.style.cssText=`height:9px;border-radius:5px;background:${k%3?'var(--bar-dim)':'var(--blue)'};margin-bottom:8px;width:${55+((k*37)%45)}%`;L.appendChild(r);}}
  grid.appendChild(d);
 });
 const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
@@ -89,7 +96,7 @@ window.render=function(t){
     const dot=card.querySelector('.dot');
     const ping=phase<0.5?ease(phase*2):ease(2-phase*2);
     dot.style.left=(70+ping*(W-140-14))+'px'; dot.style.top='67px';
-    dot.style.background=ping>0.85?'#9fe8c1':'#6ea8ff';
+    dot.style.background=ping>0.85?'var(--dot-ok)':'var(--dot)';
     badge.style.left='50%';badge.style.top='14px';badge.style.transform=`translateX(-50%) translateY(${((1-fade)*5).toFixed(2)}px)`;
   }else if(c.type==='count'){
     const n=card.querySelector('.n');
@@ -99,7 +106,7 @@ window.render=function(t){
   }else if(c.type==='flow'){
     const dot=card.querySelector('.dot');
     dot.style.top=(46+ease(phase)*(H-92-14))+'px';
-    dot.style.background=phase>0.85?'#9fe8c1':'#6ea8ff';
+    dot.style.background=phase>0.85?'var(--dot-ok)':'var(--dot)';
   }else if(c.type==='scan'){
     const line=card.querySelector('.scanline');
     const ping=phase<0.5?ease(phase*2):ease(2-phase*2);
