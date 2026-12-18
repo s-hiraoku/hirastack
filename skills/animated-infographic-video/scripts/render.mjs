@@ -6,7 +6,7 @@
 // Chromium binary (CHROME_PATH env, else playwright cache lookup).
 import puppeteer from 'puppeteer-core';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readdirSync, existsSync } from 'node:fs';
+import { mkdirSync, readdirSync, existsSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 
@@ -28,6 +28,7 @@ function findChrome() {
 }
 
 const framesDir = outPrefix + '-frames';
+rmSync(framesDir, { recursive: true, force: true });
 mkdirSync(framesDir, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: findChrome(), args: ['--no-sandbox', '--disable-gpu', '--font-render-hinting=none'] });
 const page = await browser.newPage();
