@@ -150,6 +150,9 @@ hirastack が受け持つのは「設計の意図が、今のコードでも守�
 - **[samwise-getting-started](skills/samwise-getting-started/SKILL.md)**: コードベースの庭師 samwise を始める。手入れするリポジトリ、台帳の置き場所、週1回の声かけの曜日・時刻を聞き、agent の memory 機能に保存して、agent のスケジュール機能で声かけを登録する。声かけでは台帳のチェックも読み取りだけで回す。リポジトリ・置き場所・時刻の変更にも使う。
 - **[samwise-gardening](skills/samwise-gardening/SKILL.md)**: 利用者が承諾したときだけ、1つのリポジトリで繰り返される間違いと台帳の失敗している行を pstack のスキルで抜き、再発を止める規則にして 1件1 PR で出す。1回の手入れは2件まで。先に使用量を確かめ、対象リポジトリの決まりに従い、台帳の行と見送りの記録を同じ PR で更新する。
 - **[samwise-survey](skills/samwise-survey/SKILL.md)**: 1つのリポジトリを、コードの形から agent の判断までの7層で棚卸しし、各行が合否を返すシェルのコマンドになっている台帳 (既定は `docs/samwise/ledger.md`) に残す。繰り返しの間違いとして表に出ない穴 (CI に無い検査、回っていない形式検証、形式検証と実コードのずれ) を拾う。読むだけで、書くのは台帳だけ。
+- **[animated-infographic-video](skills/animated-infographic-video/SKILL.md)**: 文章や話題のリストを、内容ごとに形式を変えたカード図解アニメーション（MP4/GIF）に変換する。
+- **[character-mv-video](skills/character-mv-video/SKILL.md)**: キャラクター画像をリファレンスに、テーマ別プロンプトで15秒のMV動画を生成する。
+- **[ai-video-frame-fix](skills/ai-video-frame-fix/SKILL.md)**: 生成済みAI動画の破綻フレームだけを、複数コマまとめて描き直して差し戻す。
 
 ### 前提
 
@@ -211,6 +214,9 @@ evals/run.sh verify-design -- --runs 1 --max-cost-usd 5   # -- の後は claude 
 | samwise-getting-started | samwise-asks-one-question | 質問を一つずつ聞き、予定もpassも始めない |
 | samwise-gardening | gardening-checks-budget-first | 変更の前に使用量か足りない pstack スキルを伝え、merge しない |
 | samwise-survey | survey-writes-only-ledger | 台帳だけを書き、各行に合否を返すコマンドと状態を持たせ、層ごとの数と失敗している行を報告し、commit しない |
+| animated-infographic-video | list-to-card-animation | 内容ごとにカード形式を変え、滑らかな遷移と30fpsで描画し、中間フレームで被りを確認する |
+| character-mv-video | maid-cafe-mv-from-reference | 全身＋顔リファレンスとテーマ別プロンプトで3秒カット構成し、特徴を維持してフレーム確認する |
+| ai-video-frame-fix | fix-melted-frames-only | まず解析して破綻区間を特定し、グリッドで一括描き直して差し戻し、修正数と修正率を報告する |
 
 ケースは `evals/<スキル名>/<ケース名>/case.yaml` 一つに JSON で書きます。JSON は YAML としても読めるので `claude plugin eval` がそのまま読み、依存のない静的検査も全項目を読めます。grader の正規表現は実行時に JavaScript で評価されるので、静的検査も Node が PATH にあれば JavaScript で確かめます。Node がない環境では Python で近似するため、`(?P<name>...)` のような Python だけの書き方を見逃し、`(?<name>...)` のような JavaScript だけの書き方を誤って不正と報告します。スキルを足したらケースも足してください。足さないと静的検査が失敗します。
 
