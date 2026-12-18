@@ -1,0 +1,70 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1350px;background:#f7f1e3;font-family:"Noto Sans CJK JP",sans-serif;color:#1c1c1c;overflow:hidden}
+.wrap{padding:34px 36px 24px}
+h1{font-size:52px;font-weight:900;letter-spacing:-1px;display:flex;align-items:center;gap:16px}
+h1 .num{color:#e4572e}
+h1 .pill{margin-left:auto;background:#1c1c1c;color:#fff;font-size:22px;padding:10px 22px;border-radius:999px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}
+.card{background:#fffdf7;border:3px solid #1c1c1c;border-radius:22px;padding:18px 18px 14px;height:272px;box-shadow:4px 5px 0 rgba(28,28,28,.9)}
+.card h2{font-size:25px;white-space:nowrap;font-weight:900;display:flex;justify-content:space-between;align-items:center}
+.tag{flex:none;font-size:16px;color:#fff;background:#1c1c1c;padding:4px 12px;border-radius:8px;font-weight:700}
+.tag.red{background:#d63a2f}.tag.blue{background:#2563eb}.tag.green{background:#14915f}
+.stage{position:relative;height:118px;margin:14px 0 10px;background:#f4f6fb;border-radius:14px;overflow:hidden}
+.box{position:absolute;top:34px;width:86px;height:52px;background:#fff;border:3px solid #1c1c1c;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900}
+.box.l{left:16px}.box.r{right:16px}
+.line{position:absolute;top:58px;left:104px;right:104px;border-top:4px dashed #9db4d8}
+.dot{position:absolute;top:51px;width:18px;height:18px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 2px #2563eb}
+.badge{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:17px;font-weight:900;padding:4px 14px;border-radius:999px;background:#fde68a;border:2px solid #1c1c1c;white-space:nowrap}
+.badge.ok{background:#bbf7d0}.badge.ng{background:#fecaca}
+.cap{font-size:20px;line-height:1.45;font-weight:700}
+.cap .red{color:#d63a2f}
+.foot{display:flex;justify-content:space-between;margin-top:20px;font-size:19px;font-weight:700;color:#444}
+.legend span{margin-right:18px}
+.i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px}
+</style></head><body><div class="wrap">
+<h1>形式手法「争いの火種」<span class="num">12選</span><span class="pill">動きで一発理解</span></h1>
+<div class="grid" id="grid"></div>
+<div class="foot"><div class="legend"><span><i class="i" style="background:#1c1c1c"></i>主張</span><span><i class="i" style="background:#d63a2f"></i>反論・注意</span><span><i class="i" style="background:#2563eb"></i>検証・処理</span><span><i class="i" style="background:#14915f"></i>通過・完了</span></div><div>@2020_hira</div></div>
+</div>
+<script>
+const cards=[
+["Leanが通った","証明","Lean","理解?","通過","理解した?","コンパイルできた証拠と、<br><span class='red'>理解した証明</span>は別物か"],
+["1450万行の証明","AI証明","AI","Lean","難読化","公開","定理名を読めない文字列に置換<br>価値があるか、反科学か"],
+["数学者300人署名","学術","証明","学界","ボイコット","拒否?","怒りの本体はAIか、<br>慣行を無視したことか"],
+["法令の形式化","法令","条文","Lean","意味論は?","形式化","意味を書かずに形だけ<br>整えていないか"],
+["参照切れ検出","法令","法令","検査","Lean要る?","検出","参照切れ程度なら<br><span class='red'>Leanは不要</span>という批判"],
+["文字列の構造体","批判","条文","構造体","意味なし","自明?","矛盾を見つけたのは<br>LeanではなくLLMだ"],
+["数千行のLean","開発","AI","技術者","読まずに","accept","読まずに受け入れるだけ<br>になっていないか"],
+["信頼の移転","開発","人間","AI","信頼","移転","信頼を別のAIに<br>移すだけではないか"],
+["ファジングvs証明","検証","テスト","証明","派手な名前?","反駁不能","テストはテスト、証明は<br>事実を証明するもの"],
+["読めないLean","標準","Lean","標準","合わせる?","得か損か","広く使われる方に合わせるか<br>読めなさを標準にするか"],
+["仕様・公理・核","信頼","仕様","カーネル","信用","ここだけ","各行を読まなくても<br>信用できる根拠はある"],
+["証明の意味","本質","AI","人間","大量生成","問い直し","AIが大量に書ける時代に<br><span class='red'>証明の意味</span>が揺れている"],
+];
+const grid=document.getElementById('grid');
+cards.forEach((c,i)=>{
+ const d=document.createElement('div');d.className='card';
+ d.innerHTML=`<h2>${c[0]}<span class="tag ${i%3==0?'red':i%3==1?'blue':'green'}">${c[1]}</span></h2>
+ <div class="stage"><div class="badge" data-a="${c[4]}" data-b="${c[5]}">${c[4]}</div><div class="line"></div><div class="box l">${c[2]}</div><div class="box r">${c[3]}</div><div class="dot"></div></div>
+ <div class="cap">${c[6]}</div>`;
+ grid.appendChild(d);
+});
+window.render=function(t){
+ document.querySelectorAll('.card').forEach((card,i)=>{
+  const phase=((t/2.4)+(i*0.37))%1;
+  const dot=card.querySelector('.dot');
+  const x=104+phase*(card.querySelector('.stage').clientWidth-208-18);
+  dot.style.left=x+'px';
+  dot.style.background=phase>0.85?'#14915f':'#2563eb';
+  const badge=card.querySelector('.badge');
+  const second=phase>0.55;
+  badge.textContent=second?badge.dataset.b:badge.dataset.a;
+  badge.className='badge '+(second?'ok':'ng');
+  const r=card.querySelector('.box.r');
+  const s=phase>0.85?1.08:1;
+  r.style.transform=`scale(${s})`;
+ });
+};
+render(0);
+</script></body></html>
