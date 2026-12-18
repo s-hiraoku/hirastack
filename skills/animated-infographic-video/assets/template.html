@@ -1,0 +1,83 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1350px;background:#141824;font-family:"Noto Sans CJK JP",sans-serif;color:#eef1f8;overflow:hidden}
+.wrap{padding:40px 44px 28px}
+header{display:flex;align-items:flex-end;gap:20px}
+.kicker{font-size:19px;letter-spacing:6px;color:#8ea2c9;font-weight:400}
+h1{font-size:54px;font-weight:700;line-height:1.15;margin-top:6px}
+h1 .accent{color:#ffb454}
+.sub{margin-left:auto;text-align:right;font-size:19px;color:#aeb9d4;line-height:1.6;font-weight:400}
+.rule{height:2px;background:linear-gradient(90deg,#ffb454,#3b4a6b);margin:24px 0 22px;border-radius:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{position:relative;display:flex;gap:16px;background:#1d2436;border:1px solid #2e3a56;border-radius:24px;padding:18px 18px 16px;height:172px;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.num{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--c);color:var(--c);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
+.body{flex:1;min-width:0}
+.tag{font-size:14px;letter-spacing:2px;color:var(--c);font-weight:400}
+.card h2{font-size:26px;font-weight:700;white-space:nowrap;margin:3px 0 7px}
+.cap{font-size:18.5px;line-height:1.55;color:#c3cbdf;font-weight:400}
+.cap .red{color:#ff8a7a}
+.flow{flex:none;width:118px;position:relative}
+.fbox{position:absolute;left:50%;transform:translateX(-50%);width:104px;height:40px;border:1.5px solid #46587e;border-radius:12px;background:#232d47;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;white-space:nowrap}
+.fbox.top{top:0}.fbox.bottom{bottom:0}
+.vline{position:absolute;left:50%;top:44px;bottom:44px;border-left:2px dashed #46587e}
+.fdot{position:absolute;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#6ea8ff;border:2px solid #141824;z-index:2}
+.badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:15px;font-weight:700;padding:3px 12px;border-radius:999px;background:#2c3854;color:#ffd9a0;border:1px solid #46587e;white-space:nowrap;z-index:3}
+.badge.ok{color:#9fe8c1}
+.foot{display:flex;justify-content:space-between;margin-top:22px;font-size:17px;color:#8ea2c9;font-weight:400}
+</style></head><body><div class="wrap">
+<header><div><div class="kicker">FORMAL METHODS</div><h1>形式手法、<span class="accent">争いの火種</span>12選</h1></div>
+<div class="sub">AIが証明を大量に書ける時代に<br>何が割れているのか</div></header>
+<div class="rule"></div>
+<div class="grid" id="grid"></div>
+<div class="foot"><div>主張と反論を、流れで読む図解</div><div>@2020_hira</div></div>
+</div>
+<script>
+const colors=['#ffb454','#6ea8ff','#9fe8c1','#ff8a7a'];
+const cards=[
+["Leanが通った","証明","Lean","理解?","通過","理解した?","コンパイルできた証拠と、<span class='red'>理解した証明</span>は別物か"],
+["1450万行の証明","AI証明","AI","Lean","難読化","公開","定理名を読めない文字列に置換。価値があるか、反科学か"],
+["数学者300人署名","学術","証明","学界","ボイコット","拒否?","怒りの本体はAIか、慣行を無視したことか"],
+["法令の形式化","法令","条文","Lean","意味論は?","形式化","意味を書かずに形だけ整えていないか"],
+["参照切れ検出","法令","法令","検査","Lean要る?","検出","参照切れ程度なら<span class='red'>Leanは不要</span>という批判"],
+["文字列の構造体","批判","条文","構造体","意味なし","自明?","矛盾を見つけたのはLeanではなくLLMだ"],
+["数千行のLean","開発","AI","技術者","読まずに","accept","読まずに受け入れるだけになっていないか"],
+["信頼の移転","開発","人間","AI","信頼","移転","信頼を別のAIに移すだけではないか"],
+["ファジングvs証明","検証","テスト","証明","派手な名前?","反駁不能","テストはテスト、証明は事実を証明するもの"],
+["読めないLean","標準","Lean","標準","合わせる?","得か損か","広く使われる方に合わせるか、読めなさを標準にするか"],
+["仕様・公理・核","信頼","仕様","カーネル","信用","ここだけ","各行を読まなくても信用できる根拠はある"],
+["証明の意味","本質","AI","人間","大量生成","問い直し","AIが大量に書ける時代に<span class='red'>証明の意味</span>が揺れている"],
+];
+const grid=document.getElementById('grid');
+cards.forEach((c,i)=>{
+ const d=document.createElement('div');d.className='card';d.style.setProperty('--c',colors[i%4]);
+ d.innerHTML=`<div class="num">${i+1}</div><div class="body"><div class="tag">${c[1]}</div><h2>${c[0]}</h2><div class="cap">${c[6]}</div></div>
+ <div class="flow"><div class="vline"></div><div class="fbox top">${c[2]}</div><div class="badge" data-a="${c[4]}" data-b="${c[5]}">${c[4]}</div><div class="fbox bottom">${c[3]}</div><div class="fdot"></div></div>`;
+ grid.appendChild(d);
+});
+window.render=function(t){
+ const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+ const smooth=(a,b,x)=>{const u=Math.min(1,Math.max(0,(x-a)/(b-a)));return u*u*(3-2*u);};
+ document.querySelectorAll('.card').forEach((card,i)=>{
+  const phase=((t/2.4)+(i*0.37))%1;
+  const flow=card.querySelector('.flow');
+  const dot=card.querySelector('.fdot');
+  const top=46, travel=flow.clientHeight-92-14;
+  dot.style.top=(top+ease(phase)*travel)+'px';
+  const arrived=smooth(0.82,0.97,phase);
+  dot.style.background=arrived>0.5?'#9fe8c1':'#6ea8ff';
+  dot.style.transform=`scale(${1+0.3*Math.sin(phase*Math.PI)})`;
+  const badge=card.querySelector('.badge');
+  const second=phase>0.55;
+  badge.textContent=second?badge.dataset.b:badge.dataset.a;
+  const fade=1-Math.exp(-Math.pow((phase-0.55)/0.045,2));
+  badge.style.opacity=(0.25+0.75*fade).toFixed(3);
+  badge.className='badge '+(second?'ok':'');
+  const bottom=card.querySelector('.fbox.bottom');
+  const s=1+0.06*arrived*(1-smooth(0.97,1,phase));
+  bottom.style.transform=`translateX(-50%) scale(${s.toFixed(4)})`;
+  bottom.style.borderColor=arrived>0.5?'#9fe8c1':'#46587e';
+ });
+};
+render(0);
+</script></body></html>
