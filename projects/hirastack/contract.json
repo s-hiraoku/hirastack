@@ -15,10 +15,10 @@
     },
     {
       "path": "README.md",
-      "sha256": "b1a97a8922141b47e6e92c9ca026949c400cba0ef864c7a930dfe2fe0e33fe21",
+      "sha256": "1d191fe987ceed3538f92c2069723dc010c6c89332c0fd5312a0d22e2af31aec",
       "role": "normative",
       "review": "reviewed",
-      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、9ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。 一度古い版に置き換わったREADMEを直前の版に戻し。"
+      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、9ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。 一度古い版に置き換わったREADMEを直前の版に戻し、ai-video-frame-fixのリファレンス・前提・evalケースを追加。"
     },
     {
       "path": "THIRD_PARTY.md",
@@ -124,6 +124,13 @@
       "role": "normative",
       "review": "reviewed",
       "summary": "samwiseの棚卸し。対象リポジトリをコードの形からagentの判断までの7層で見て、各行が合否を返すシェルのコマンドの台帳(既定docs/samwise/ledger.md、git check-ignoreで除外なら止めて聞く)に残す。既存の台帳はコマンドを回して状態だけ更新し、判断は行を書く1回に限る。形式検証ごとにCIで回るかと同期commitからのずれの2行(同期commitは記録があればそこから読み、無ければ行に書いてgardeningが動かす)。再surveyは既存の行が覆わない穴だけ足す。2回回して結果が変わる行は手動にする。手動の行を自動で合格にしない。読むだけで書くのは台帳だけ。 2回の実行で安定しても正しいとは限らないので、pass行は作業用コピーで安全策を外してfailすることを一度確かめ、CIの行は依存の宣言でなくCIの呼び出しを、複数対象の行は対象ごとに確かめる。"
+    },
+    {
+      "path": "skills/ai-video-frame-fix/SKILL.md",
+      "sha256": "3febda85f6ae5d0067963f8b6ac3f6e4a9a759691ce6395b042f714c121d4f5e",
+      "role": "context",
+      "review": "reviewed",
+      "summary": "生成済みAI動画の局所破綻フレームだけをグリッド画像で一括描き直し→境界フェザー合成→元fps/音声維持で再エンコードする汎用仕上げスキル。動画生成AI・画風を問わず、専用リファレンスが無い場合は元動画の正常フレームを基準にできる。付属frame_fix.pyと3段階手順で進める。設計検証とは独立。"
     }
   ],
   "requirements": [
