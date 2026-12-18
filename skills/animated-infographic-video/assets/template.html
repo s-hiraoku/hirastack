@@ -1,0 +1,212 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><script>
+// Theme: light by default. ?theme=dark or <html data-theme="dark"> switches to dark. render.mjs passes THEME as ?theme=.
+document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')||document.documentElement.dataset.theme||'light';
+</script><style>
+:root{--bg:#f6f7fb;--fg:#1a2233;--muted:#5d6b88;--sub:#4a5672;--card:#ffffff;--line:#dde3ee;--box:#eef2f9;--boxline:#b8c4da;--badge:#ffffff;--badge-fg:#a35a00;--badge-ok:#1c7a4b;--cap:#3a4560;--red:#d23c2a;--rule-end:#c9d3e6;
+ --amber:#d98200;--blue:#2f6fdb;--green:#1f9a5c;--redc:#d8453a;--dot:#2f6fdb;--dot-ok:#1f9a5c;--bar-dim:#d3dbea}
+[data-theme="dark"]{--bg:#141824;--fg:#eef1f8;--muted:#8ea2c9;--sub:#aeb9d4;--card:#1d2436;--line:#2e3a56;--box:#232d47;--boxline:#46587e;--badge:#2c3854;--badge-fg:#ffd9a0;--badge-ok:#9fe8c1;--cap:#c3cbdf;--red:#ff8a7a;--rule-end:#3b4a6b;
+ --amber:#ffb454;--blue:#6ea8ff;--green:#9fe8c1;--redc:#ff8a7a;--dot:#6ea8ff;--dot-ok:#9fe8c1;--bar-dim:#33415f}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100vw;height:100vh;background:var(--bg);font-family:"Noto Sans CJK JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",system-ui,sans-serif;color:var(--fg);overflow:hidden}
+.wrap{height:100vh;display:flex;flex-direction:column;padding:32px 40px 24px}
+header{flex:none;display:flex;align-items:flex-end;gap:20px}
+.kicker{font-size:18px;letter-spacing:5px;color:var(--muted)}
+h1{font-size:48px;font-weight:700;line-height:1.15;margin-top:4px}
+h1 .accent{color:var(--amber)}
+.sub{margin-left:auto;text-align:right;font-size:18px;color:var(--sub);line-height:1.55}
+.rule{flex:none;height:2px;background:linear-gradient(90deg,var(--amber),var(--rule-end));margin:18px 0;border-radius:2px}
+.grid{flex:1;min-height:0;display:grid;gap:14px}
+.card{position:relative;display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;min-height:0;overflow:hidden;will-change:transform,opacity}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.num{flex:none;align-self:flex-start;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--c);color:var(--c);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
+.body{flex:1;min-width:0;align-self:flex-start}
+.tag{font-size:13.5px;letter-spacing:2px;color:var(--c)}
+.card h2{font-size:23px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3px 0 6px}
+.cap{font-size:17px;line-height:1.5;color:var(--cap)}
+.cap .red{color:var(--red);font-weight:700}
+.stage{flex:none;width:168px;height:132px;position:relative}
+.box{position:absolute;border:1.5px solid var(--boxline);border-radius:12px;background:var(--box);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;z-index:3}
+.box.hi{border-color:var(--dot-ok)}
+.badge{position:absolute;font-size:13.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--badge);color:var(--badge-fg);border:1px solid var(--boxline);white-space:nowrap;z-index:4}
+.badge.ok{color:var(--badge-ok);border-color:var(--badge-ok)}
+.dot{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--dot);border:2px solid var(--bg);z-index:2}
+.dash{position:absolute;left:50%;top:36px;bottom:36px;width:0;border-left:2px dashed var(--boxline);transform:translateX(-50%);z-index:1}
+.big{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.big .n{font-size:40px;font-weight:700;color:var(--c);line-height:1}
+.big .u{font-size:15px;color:var(--sub);margin-top:6px}
+.foot{flex:none;display:flex;justify-content:space-between;margin-top:16px;font-size:16px;color:var(--muted)}
+body.compact .wrap{padding:24px 32px 18px}
+body.compact h1{font-size:40px}
+body.compact .card{padding:12px 14px;gap:10px}
+body.compact .card h2{font-size:20px}
+body.compact .cap{font-size:15.5px;line-height:1.45}
+body.spacious .card{padding:22px 24px}
+body.spacious .card h2{font-size:27px;margin:4px 0 10px}
+body.spacious .cap{font-size:20px;line-height:1.6}
+</style></head><body><div class="wrap">
+<header><div><div class="kicker" id="kicker"></div><h1 id="title"></h1></div>
+<div class="sub" id="sub"></div></header>
+<div class="rule"></div><div class="grid" id="grid"></div>
+<div class="foot"><div id="footL"></div><div id="footR"></div></div></div>
+<script>
+const config={
+  kicker:'INFOGRAPHIC',
+  title:'テンプレートの',
+  accent:'サンプル図解',
+  titleSuffix:'',
+  sub:'カード数と画面比率に合わせて\nレイアウトを自動調整する',
+  footerLeft:'要素の関係を動きで読む図解',
+  footerRight:'', // 署名が必要ならここに入れる
+  period:3.0,     // 周期（秒）。総尺の約数にするとループが繋がる（12秒なら3.0秒）
+};
+const colors=['var(--amber)','var(--blue)','var(--green)','var(--redc)'];
+// type: vs / count / flow / scan / morph / stack / cycle / balance / rings / question
+// cap 内の **強調** は自動で赤強調になる
+const cards=[
+  {type:'flow',title:'入力から出力へ',tag:'流れ',a:'入力',b:'出力',ba:'処理中',bb:'完了',cap:'手順やデータの流れを**1本の経路**で示す'},
+  {type:'vs',title:'二項の対立',tag:'対比',a:'案A',b:'案B',ba:'比較',bb:'選択',cap:'トレードオフや**対立軸**を左右の往復で表す'},
+  {type:'count',title:'規模のインパクト',tag:'数値',n:120,unit:'件の処理',ba:'計測',bb:'到達',cap:'数字の大きさを**カウントアップ**で直感的に伝える'},
+  {type:'morph',title:'状態の変換',tag:'変換',a:'変更前',b:'変更後',ba:'移行中',bb:'変換済',cap:'ビフォーとアフターを**クロスフェード**で対比する'},
+  {type:'balance',title:'重みの比較',tag:'判断',a:'速度',b:'安全性',ba:'均衡',bb:'優先',cap:'条件の釣り合いや**優先度の傾き**を天秤で示す'},
+  {type:'question',title:'残る問い',tag:'本質',unit:'どう選ぶか',ba:'検討',bb:'問い直し',cap:'結論を急がず**考えるべき論点**を際立たせる'},
+];
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmtCap=s=>esc(s).replace(/\*\*([^*]+)\*\*/g,'<span class="red">$1</span>');
+
+document.getElementById('kicker').textContent=config.kicker;
+document.getElementById('title').innerHTML=`${esc(config.title)}<span class="accent">${esc(config.accent)}</span>${esc(config.titleSuffix)}`;
+document.getElementById('sub').innerHTML=esc(config.sub).replace(/\n/g,'<br>');
+document.getElementById('footL').textContent=config.footerLeft;
+document.getElementById('footR').textContent=config.footerRight;
+
+const grid=document.getElementById('grid');
+const aspect=window.innerWidth/Math.max(1,window.innerHeight);
+let cols=2;
+if(cards.length<=3) cols=aspect>1.2?cards.length:1;
+else if(aspect>1.2) cols=cards.length<=4?2:3;
+else if(aspect<0.65) cols=cards.length<=6?1:2;
+const rows=Math.ceil(cards.length/cols);
+grid.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
+grid.style.gridTemplateRows=`repeat(${rows},minmax(0,1fr))`;
+if(rows>=6||cols>=3&&window.innerWidth<1500) document.body.classList.add('compact');
+else if(rows<=3) document.body.classList.add('spacious');
+
+cards.forEach((c,i)=>{
+  const d=document.createElement('div');d.className='card';d.style.setProperty('--c',colors[i%4]);
+  const a=esc(c.a),b=esc(c.b),u=esc(c.unit||c.a||'');
+  let stage='';
+  if(c.type==='vs') stage=`<div class="box" style="left:0;top:52px;width:72px;height:44px">${a}</div><div class="box" style="right:0;top:52px;width:72px;height:44px">${b}</div><div class="dot"></div><div class="badge"></div>`;
+  else if(c.type==='count') stage=`<div class="big"><div class="n">0</div><div class="u">${u}</div></div><div class="badge" style="right:0;top:0"></div>`;
+  else if(c.type==='flow') stage=`<div class="dash"></div><div class="box flowA" style="left:50%;transform:translateX(-50%);top:0;width:108px;height:38px">${a}</div><div class="box flowB" style="left:50%;transform:translateX(-50%);bottom:0;width:108px;height:38px">${b}</div><div class="dot" style="left:50%;margin-left:-7px"></div><div class="badge" style="left:50%;top:50%"></div>`;
+  else if(c.type==='scan') stage=`<div class="box" style="left:8px;right:8px;top:34px;height:76px;align-items:flex-start;padding-top:10px">${a}</div><div class="scanline" style="position:absolute;left:12px;right:12px;height:3px;background:var(--blue);border-radius:2px;box-shadow:0 0 12px var(--blue);z-index:3"></div><div class="badge" style="right:0;top:0"></div>`;
+  else if(c.type==='morph') stage=`<div class="box morphA" style="left:50%;top:44px;transform:translateX(-50%);width:152px;height:52px">${a}</div><div class="box morphB" style="left:50%;top:44px;transform:translateX(-50%);width:152px;height:52px">${b}</div><div class="badge" style="left:50%;top:4px"></div>`;
+  else if(c.type==='stack') stage=`<div class="lines" style="position:absolute;left:14px;right:14px;top:30px"></div><div class="badge" style="right:0;top:0"></div>`;
+  else if(c.type==='cycle') stage=`<div class="ring" style="position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;border:2px dashed var(--boxline);border-radius:50%"></div><div class="box" style="left:50%;top:2px;transform:translateX(-50%);width:76px;height:34px">${a}</div><div class="box" style="left:50%;bottom:2px;transform:translateX(-50%);width:76px;height:34px">${b}</div><div class="dot"></div><div class="badge" style="left:50%;top:50%"></div>`;
+  else if(c.type==='balance') stage=`<div class="beam" style="position:absolute;left:8px;right:8px;top:62px;height:4px;background:var(--boxline);border-radius:2px;transform-origin:center"></div><div class="box panL" style="left:0;top:74px;width:76px;height:38px">${a}</div><div class="box panR" style="right:0;top:74px;width:76px;height:38px">${b}</div><div class="badge" style="left:50%;top:6px"></div>`;
+  else if(c.type==='rings') stage=`<div class="ring1" style="position:absolute;left:50%;top:50%;border:2px solid var(--boxline);border-radius:50%"></div><div class="ring2" style="position:absolute;left:50%;top:50%;border:2px solid var(--blue);border-radius:50%"></div><div class="box" style="left:50%;top:50%;transform:translate(-50%,-50%);width:96px;height:38px">${a}</div><div class="badge" style="right:0;top:0"></div>`;
+  else stage=`<div class="big"><div class="n q">?</div><div class="u">${u}</div></div><div class="badge" style="right:0;top:0"></div>`;
+  d.innerHTML=`<div class="num">${i+1}</div><div class="body"><div class="tag">${esc(c.tag)}</div><h2>${esc(c.title)}</h2><div class="cap">${fmtCap(c.cap)}</div></div><div class="stage">${stage}</div>`;
+  if(c.type==='stack'){
+    const L=d.querySelector('.lines');
+    for(let k=0;k<6;k++){
+      const r=document.createElement('div');
+      r.style.cssText=`height:9px;border-radius:5px;background:${k%3?'var(--bar-dim)':'var(--blue)'};margin-bottom:7px;width:${55+((k*37)%45)}%`;
+      L.appendChild(r);
+    }
+  }
+  grid.appendChild(d);
+});
+
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const smooth=(a,b,x)=>{const u=Math.min(1,Math.max(0,(x-a)/(b-a)));return u*u*(3-2*u);};
+
+window.render=function(t){
+  const period=config.period||3.0;
+  document.querySelectorAll('.card').forEach((card,i)=>{
+    const c=cards[i];
+    // Gentle settle so frame 0 remains legible as a thumbnail.
+    const en=smooth(i*0.05,i*0.05+0.45,t);
+    card.style.opacity=(0.86+0.14*en).toFixed(3);
+    card.style.transform=`translateY(${((1-en)*10).toFixed(2)}px)`;
+    const phase=((t/period)+(i/Math.max(cards.length,1)))%1;
+    const badge=card.querySelector('.badge');
+    const second=phase>=0.5;
+    badge.textContent=second?(c.bb??''):(c.ba??'');
+    // Smooth fade at both phase=0.5 (ba->bb) and phase=0/1 (bb->ba) to avoid discrete jumps.
+    const edgeDist=Math.min(Math.abs(phase-0.5),phase,1-phase);
+    const fade=1-Math.exp(-Math.pow(edgeDist/0.055,2));
+    badge.style.opacity=(0.2+0.8*fade).toFixed(3);
+    badge.className='badge'+(second?' ok':'');
+    if(c.type==='flow'||c.type==='cycle') badge.style.transform=`translate(-50%,-50%) translateY(${((1-fade)*4).toFixed(2)}px)`;
+    else if(c.type==='morph'||c.type==='balance') badge.style.transform=`translateX(-50%) translateY(${((1-fade)*4).toFixed(2)}px)`;
+    const stage=card.querySelector('.stage'),W=stage.clientWidth,H=stage.clientHeight;
+    if(c.type==='vs'){
+      const dot=card.querySelector('.dot');
+      const ping=phase<0.5?ease(phase*2):ease(2-phase*2);
+      dot.style.left=(70+ping*(W-140-14))+'px';dot.style.top='67px';
+      dot.style.background=ping>0.8?'var(--dot-ok)':'var(--dot)';
+      badge.style.left='50%';badge.style.top='12px';badge.style.transform=`translateX(-50%) translateY(${((1-fade)*4).toFixed(2)}px)`;
+    }else if(c.type==='count'){
+      const n=card.querySelector('.n');
+      const up=ease(Math.min(1,phase/0.55));
+      const down=1-smooth(0.84,1.0,phase);
+      const frac=phase<0.84?up:down;
+      n.textContent=Math.round((c.n||0)*frac).toLocaleString();
+      n.style.transform=`scale(${(1+0.04*Math.sin(phase*Math.PI*2)).toFixed(3)})`;
+    }else if(c.type==='flow'){
+      const dot=card.querySelector('.dot');
+      const boxB=card.querySelector('.flowB');
+      const p=ease(Math.min(1,phase/0.78));
+      const vis=smooth(0.0,0.08,phase)*(1-smooth(0.86,1.0,phase));
+      dot.style.top=(34+p*(H-68-14))+'px';
+      dot.style.opacity=vis.toFixed(3);
+      dot.style.background=phase>0.68?'var(--dot-ok)':'var(--dot)';
+      const pop=smooth(0.66,0.78,phase)*(1-smooth(0.86,0.98,phase));
+      boxB.style.transform=`translateX(-50%) scale(${(1+0.06*pop).toFixed(3)})`;
+      boxB.classList.toggle('hi',pop>0.3);
+    }else if(c.type==='scan'){
+      const line=card.querySelector('.scanline');
+      const ping=phase<0.5?ease(phase*2):ease(2-phase*2);
+      line.style.top=(42+ping*60)+'px';
+    }else if(c.type==='morph'){
+      const A=card.querySelector('.morphA'),B=card.querySelector('.morphB');
+      const m=smooth(0.18,0.42,phase)*(1-smooth(0.68,0.92,phase));
+      A.style.opacity=(1-m).toFixed(3);B.style.opacity=m.toFixed(3);
+      A.style.transform=`translateX(-50%) translateY(${(-m*8).toFixed(2)}px) scale(${(1-m*0.05).toFixed(3)})`;
+      B.style.transform=`translateX(-50%) translateY(${((1-m)*8).toFixed(2)}px) scale(${(0.95+m*0.05).toFixed(3)})`;
+    }else if(c.type==='stack'){
+      const out=1-smooth(0.82,1.0,phase);
+      card.querySelectorAll('.lines div').forEach((r,k)=>{
+        const on=smooth(k/9,k/9+0.16,phase)*out;
+        r.style.opacity=(0.15+0.85*on).toFixed(3);
+        r.style.transform=`translateX(${((1-on)*-12).toFixed(2)}px)`;
+      });
+    }else if(c.type==='cycle'){
+      const dot=card.querySelector('.dot');
+      const ang=-Math.PI/2+phase*Math.PI*2;
+      dot.style.left=(W/2+Math.cos(ang)*50-7)+'px';
+      dot.style.top=(H/2+Math.sin(ang)*50-7)+'px';
+      card.querySelector('.ring').style.transform=`rotate(${(phase*360).toFixed(1)}deg)`;
+    }else if(c.type==='balance'){
+      const s=Math.sin(phase*Math.PI*2);
+      // Clockwise (+deg) raises left side (-Y) and lowers right side (+Y).
+      card.querySelector('.beam').style.transform=`rotate(${(s*7).toFixed(2)}deg)`;
+      card.querySelector('.panL').style.transform=`translateY(${(-s*9).toFixed(2)}px)`;
+      card.querySelector('.panR').style.transform=`translateY(${(s*9).toFixed(2)}px)`;
+    }else if(c.type==='rings'){
+      [[card.querySelector('.ring1'),0],[card.querySelector('.ring2'),0.5]].forEach(([r,off])=>{
+        const p=(phase+off)%1,size=54+p*80;
+        r.style.width=size+'px';r.style.height=size+'px';
+        r.style.margin=(-size/2)+'px 0 0 '+(-size/2)+'px';
+        r.style.opacity=(0.85*(1-p)).toFixed(3);
+      });
+    }else{
+      const q=card.querySelector('.q');
+      const s=Math.sin(phase*Math.PI*2);
+      q.style.transform=`scale(${(1+0.12*s).toFixed(3)}) rotate(${(s*5).toFixed(2)}deg)`;
+    }
+  });
+};
+window.render(0);
+</script></body></html>
