@@ -324,7 +324,9 @@
         "tests.test_harness.HarnessTests.test_citation_hash_uses_original_crlf_bytes",
         "tests.test_harness.HarnessTests.test_contract_inside_docs_can_be_current",
         "tests.test_harness.HarnessTests.test_contract_listing_itself_is_refused",
-        "tests.test_harness.HarnessTests.test_generic_cli_create_audit_plan_execute_and_detect_drift"
+        "tests.test_harness.HarnessTests.test_generic_cli_create_audit_plan_execute_and_detect_drift",
+        "tests.test_harness.HarnessTests.test_review_hints_find_moved_text_and_never_write",
+        "tests.test_harness.HarnessTests.test_review_hints_show_changed_text_and_missing_files"
       ],
       "cwd": ".",
       "timeout_seconds": 120,
