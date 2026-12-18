@@ -3,80 +3,141 @@
 body{width:1080px;height:1350px;background:#141824;font-family:"Noto Sans CJK JP",sans-serif;color:#eef1f8;overflow:hidden}
 .wrap{padding:40px 44px 28px}
 header{display:flex;align-items:flex-end;gap:20px}
-.kicker{font-size:19px;letter-spacing:6px;color:#8ea2c9;font-weight:400}
+.kicker{font-size:19px;letter-spacing:6px;color:#8ea2c9}
 h1{font-size:54px;font-weight:700;line-height:1.15;margin-top:6px}
 h1 .accent{color:#ffb454}
-.sub{margin-left:auto;text-align:right;font-size:19px;color:#aeb9d4;line-height:1.6;font-weight:400}
+.sub{margin-left:auto;text-align:right;font-size:19px;color:#aeb9d4;line-height:1.6}
 .rule{height:2px;background:linear-gradient(90deg,#ffb454,#3b4a6b);margin:24px 0 22px;border-radius:2px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.card{position:relative;display:flex;gap:16px;background:#1d2436;border:1px solid #2e3a56;border-radius:24px;padding:18px 18px 16px;height:172px;overflow:hidden}
+.card{position:relative;display:flex;gap:14px;background:#1d2436;border:1px solid #2e3a56;border-radius:24px;padding:18px;height:172px;overflow:hidden;will-change:transform,opacity}
 .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
-.num{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--c);color:var(--c);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
+.num{flex:none;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--c);color:var(--c);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700}
 .body{flex:1;min-width:0}
-.tag{font-size:14px;letter-spacing:2px;color:var(--c);font-weight:400}
-.card h2{font-size:26px;font-weight:700;white-space:nowrap;margin:3px 0 7px}
-.cap{font-size:18.5px;line-height:1.55;color:#c3cbdf;font-weight:400}
+.tag{font-size:14px;letter-spacing:2px;color:var(--c)}
+.card h2{font-size:25px;font-weight:700;white-space:nowrap;margin:3px 0 7px}
+.cap{font-size:18px;line-height:1.55;color:#c3cbdf}
 .cap .red{color:#ff8a7a}
-.flow{flex:none;width:118px;position:relative}
-.fbox{position:absolute;left:50%;transform:translateX(-50%);width:104px;height:40px;border:1.5px solid #46587e;border-radius:12px;background:#232d47;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;white-space:nowrap}
-.fbox.top{top:0}.fbox.bottom{bottom:0}
-.vline{position:absolute;left:50%;top:44px;bottom:44px;border-left:2px dashed #46587e}
-.fdot{position:absolute;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#6ea8ff;border:2px solid #141824;z-index:2}
-.badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:15px;font-weight:700;padding:3px 12px;border-radius:999px;background:#2c3854;color:#ffd9a0;border:1px solid #46587e;white-space:nowrap;z-index:3}
+.stage{flex:none;width:168px;position:relative}
+.box{position:absolute;border:1.5px solid #46587e;border-radius:12px;background:#232d47;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;white-space:nowrap;padding:0 8px}
+.badge{position:absolute;font-size:14.5px;font-weight:700;padding:3px 11px;border-radius:999px;background:#2c3854;color:#ffd9a0;border:1px solid #46587e;white-space:nowrap;z-index:3}
 .badge.ok{color:#9fe8c1}
-.foot{display:flex;justify-content:space-between;margin-top:22px;font-size:17px;color:#8ea2c9;font-weight:400}
+.dot{position:absolute;width:14px;height:14px;border-radius:50%;background:#6ea8ff;border:2px solid #141824;z-index:2}
+.big{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.big .n{font-size:44px;font-weight:700;color:var(--c);line-height:1}
+.big .u{font-size:16px;color:#aeb9d4;margin-top:6px}
+.foot{display:flex;justify-content:space-between;margin-top:22px;font-size:17px;color:#8ea2c9}
 </style></head><body><div class="wrap">
 <header><div><div class="kicker">FORMAL METHODS</div><h1>形式手法、<span class="accent">争いの火種</span>12選</h1></div>
 <div class="sub">AIが証明を大量に書ける時代に<br>何が割れているのか</div></header>
-<div class="rule"></div>
-<div class="grid" id="grid"></div>
-<div class="foot"><div>主張と反論を、流れで読む図解</div><div>@2020_hira</div></div>
-</div>
+<div class="rule"></div><div class="grid" id="grid"></div>
+<div class="foot"><div>主張と反論を、流れで読む図解</div><div>@2020_hira</div></div></div>
 <script>
 const colors=['#ffb454','#6ea8ff','#9fe8c1','#ff8a7a'];
+// type: vs / count / flow / scan / morph / stack / cycle / balance / rings / question
 const cards=[
-["Leanが通った","証明","Lean","理解?","通過","理解した?","コンパイルできた証拠と、<span class='red'>理解した証明</span>は別物か"],
-["1450万行の証明","AI証明","AI","Lean","難読化","公開","定理名を読めない文字列に置換。価値があるか、反科学か"],
-["数学者300人署名","学術","証明","学界","ボイコット","拒否?","怒りの本体はAIか、慣行を無視したことか"],
-["法令の形式化","法令","条文","Lean","意味論は?","形式化","意味を書かずに形だけ整えていないか"],
-["参照切れ検出","法令","法令","検査","Lean要る?","検出","参照切れ程度なら<span class='red'>Leanは不要</span>という批判"],
-["文字列の構造体","批判","条文","構造体","意味なし","自明?","矛盾を見つけたのはLeanではなくLLMだ"],
-["数千行のLean","開発","AI","技術者","読まずに","accept","読まずに受け入れるだけになっていないか"],
-["信頼の移転","開発","人間","AI","信頼","移転","信頼を別のAIに移すだけではないか"],
-["ファジングvs証明","検証","テスト","証明","派手な名前?","反駁不能","テストはテスト、証明は事実を証明するもの"],
-["読めないLean","標準","Lean","標準","合わせる?","得か損か","広く使われる方に合わせるか、読めなさを標準にするか"],
-["仕様・公理・核","信頼","仕様","カーネル","信用","ここだけ","各行を読まなくても信用できる根拠はある"],
-["証明の意味","本質","AI","人間","大量生成","問い直し","AIが大量に書ける時代に<span class='red'>証明の意味</span>が揺れている"],
+{type:'vs',title:'Leanが通った',tag:'証明',a:'Lean',b:'理解?',ba:'通過',bb:'理解した?',cap:"コンパイルできた証拠と、<span class='red'>理解した証明</span>は別物か"},
+{type:'count',title:'1450万行の証明',tag:'AI証明',n:1450,unit:'万行のLean',ba:'難読化',bb:'公開',cap:'定理名を読めない文字列に置換。価値があるか、反科学か'},
+{type:'count',title:'数学者300人署名',tag:'学術',n:300,unit:'人の署名',ba:'ボイコット',bb:'拒否?',cap:'怒りの本体はAIか、慣行を無視したことか'},
+{type:'flow',title:'法令の形式化',tag:'法令',a:'条文',b:'Lean',ba:'意味論は?',bb:'形式化',cap:'意味を書かずに形だけ整えていないか'},
+{type:'scan',title:'参照切れ検出',tag:'法令',a:'法令',ba:'走査中',bb:'検出',cap:"参照切れ程度なら<span class='red'>Leanは不要</span>という批判"},
+{type:'morph',title:'文字列の構造体',tag:'批判',a:'条文の意味',b:'文字列の構造体',ba:'符号化?',bb:'自明?',cap:'矛盾を見つけたのはLeanではなくLLMだ'},
+{type:'stack',title:'数千行のLean',tag:'開発',ba:'読まずに',bb:'accept',cap:'読まずに受け入れるだけになっていないか'},
+{type:'cycle',title:'信頼の移転',tag:'開発',a:'人間',b:'AI',ba:'信頼',bb:'移転',cap:'信頼を別のAIに移すだけではないか'},
+{type:'vs',title:'ファジングvs証明',tag:'検証',a:'テスト',b:'証明',ba:'派手な名前?',bb:'反駁不能',cap:'テストはテスト、証明は事実を証明するもの'},
+{type:'balance',title:'読めないLean',tag:'標準',a:'合わせる',b:'読めない',ba:'得か',bb:'損か',cap:'広く使われる方に合わせるか、読めなさを標準にするか'},
+{type:'rings',title:'仕様・公理・核',tag:'信頼',a:'カーネル',ba:'信用',bb:'ここだけ',cap:'各行を読まなくても信用できる根拠はある'},
+{type:'question',title:'証明の意味',tag:'本質',ba:'大量生成',bb:'問い直し',cap:"AIが大量に書ける時代に<span class='red'>証明の意味</span>が揺れている"},
 ];
 const grid=document.getElementById('grid');
 cards.forEach((c,i)=>{
  const d=document.createElement('div');d.className='card';d.style.setProperty('--c',colors[i%4]);
- d.innerHTML=`<div class="num">${i+1}</div><div class="body"><div class="tag">${c[1]}</div><h2>${c[0]}</h2><div class="cap">${c[6]}</div></div>
- <div class="flow"><div class="vline"></div><div class="fbox top">${c[2]}</div><div class="badge" data-a="${c[4]}" data-b="${c[5]}">${c[4]}</div><div class="fbox bottom">${c[3]}</div><div class="fdot"></div></div>`;
+ let stage='';
+ if(c.type==='vs') stage=`<div class="box" style="left:0;top:52px;width:72px;height:44px">${c.a}</div><div class="box" style="right:0;top:52px;width:72px;height:44px">${c.b}</div><div class="dot"></div><div class="badge"></div>`;
+ else if(c.type==='count') stage=`<div class="big"><div class="n">0</div><div class="u">${c.unit}</div></div><div class="badge" style="right:0;top:0"></div>`;
+ else if(c.type==='flow') stage=`<div class="box" style="left:50%;transform:translateX(-50%);top:0;width:104px;height:40px">${c.a}</div><div class="box" style="left:50%;transform:translateX(-50%);bottom:0;width:104px;height:40px">${c.b}</div><div class="dot" style="left:50%;margin-left:-7px"></div><div class="badge" style="left:50%;top:50%"></div>`;
+ else if(c.type==='scan') stage=`<div class="box" style="left:8px;right:8px;top:34px;height:76px;align-items:flex-start;padding-top:10px">${c.a}</div><div class="scanline" style="position:absolute;left:12px;right:12px;height:3px;background:#6ea8ff;border-radius:2px;box-shadow:0 0 12px #6ea8ff"></div><div class="badge" style="right:0;top:0"></div>`;
+ else if(c.type==='morph') stage=`<div class="box morphA" style="left:50%;top:44px;transform:translateX(-50%);width:150px;height:52px">${c.a}</div><div class="box morphB" style="left:50%;top:44px;transform:translateX(-50%);width:150px;height:52px">${c.b}</div><div class="badge" style="left:50%;top:4px"></div>`;
+ else if(c.type==='stack') stage=`<div class="lines" style="position:absolute;left:14px;right:14px;top:30px"></div><div class="badge" style="right:0;top:0"></div>`;
+ else if(c.type==='cycle') stage=`<div class="ring" style="position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px 0 0 -52px;border:2px dashed #46587e;border-radius:50%"></div><div class="box" style="left:50%;top:2px;transform:translateX(-50%);width:72px;height:36px">${c.a}</div><div class="box" style="left:50%;bottom:2px;transform:translateX(-50%);width:72px;height:36px">${c.b}</div><div class="dot"></div><div class="badge" style="left:50%;top:50%"></div>`;
+ else if(c.type==='balance') stage=`<div class="beam" style="position:absolute;left:8px;right:8px;top:64px;height:4px;background:#46587e;border-radius:2px;transform-origin:center"></div><div class="box panL" style="left:0;top:76px;width:76px;height:40px">${c.a}</div><div class="box panR" style="right:0;top:76px;width:76px;height:40px">${c.b}</div><div class="badge" style="left:50%;top:8px"></div>`;
+ else if(c.type==='rings') stage=`<div class="ring1" style="position:absolute;left:50%;top:50%;border:2px solid #46587e;border-radius:50%"></div><div class="ring2" style="position:absolute;left:50%;top:50%;border:2px solid #6ea8ff;border-radius:50%"></div><div class="box" style="left:50%;top:50%;transform:translate(-50%,-50%);width:92px;height:40px">${c.a}</div><div class="badge" style="right:0;top:0"></div>`;
+ else if(c.type==='question') stage=`<div class="big"><div class="n q">?</div><div class="u">証明とは</div></div><div class="badge" style="right:0;top:0"></div>`;
+ d.innerHTML=`<div class="num">${i+1}</div><div class="body"><div class="tag">${c.tag}</div><h2>${c.title}</h2><div class="cap">${c.cap}</div></div><div class="stage">${stage}</div>`;
+ if(c.type==='stack'){const L=d.querySelector('.lines');for(let k=0;k<7;k++){const r=document.createElement('div');r.style.cssText=`height:9px;border-radius:5px;background:${k%3?'#33415f':'#6ea8ff'};margin-bottom:8px;width:${55+((k*37)%45)}%`;L.appendChild(r);}}
  grid.appendChild(d);
 });
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const smooth=(a,b,x)=>{const u=Math.min(1,Math.max(0,(x-a)/(b-a)));return u*u*(3-2*u);};
 window.render=function(t){
- const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
- const smooth=(a,b,x)=>{const u=Math.min(1,Math.max(0,(x-a)/(b-a)));return u*u*(3-2*u);};
  document.querySelectorAll('.card').forEach((card,i)=>{
-  const phase=((t/2.4)+(i*0.37))%1;
-  const flow=card.querySelector('.flow');
-  const dot=card.querySelector('.fdot');
-  const top=46, travel=flow.clientHeight-92-14;
-  dot.style.top=(top+ease(phase)*travel)+'px';
-  const arrived=smooth(0.82,0.97,phase);
-  dot.style.background=arrived>0.5?'#9fe8c1':'#6ea8ff';
-  dot.style.transform=`scale(${1+0.3*Math.sin(phase*Math.PI)})`;
+  const c=cards[i];
+  // entrance: staggered fade + rise, first ~1.4s
+  const en=smooth(i*0.07,i*0.07+0.55,t);
+  card.style.opacity=en.toFixed(3);
+  card.style.transform=`translateY(${((1-en)*26).toFixed(2)}px)`;
+  const phase=((t/2.8)+(i*0.31))%1;
   const badge=card.querySelector('.badge');
   const second=phase>0.55;
-  badge.textContent=second?badge.dataset.b:badge.dataset.a;
-  const fade=1-Math.exp(-Math.pow((phase-0.55)/0.045,2));
-  badge.style.opacity=(0.25+0.75*fade).toFixed(3);
+  badge.textContent=second?c.bb:c.ba;
+  const fade=1-Math.exp(-Math.pow((phase-0.55)/0.05,2));
+  badge.style.opacity=(0.2+0.8*fade).toFixed(3);
   badge.className='badge '+(second?'ok':'');
-  const bottom=card.querySelector('.fbox.bottom');
-  const s=1+0.06*arrived*(1-smooth(0.97,1,phase));
-  bottom.style.transform=`translateX(-50%) scale(${s.toFixed(4)})`;
-  bottom.style.borderColor=arrived>0.5?'#9fe8c1':'#46587e';
+  if(c.type==='flow'||c.type==='cycle') badge.style.transform=`translate(-50%,-50%) translateY(${((1-fade)*5).toFixed(2)}px)`;
+  else if(c.type==='morph'||c.type==='balance') badge.style.transform=`translateX(-50%) translateY(${((1-fade)*5).toFixed(2)}px)`;
+  const stage=card.querySelector('.stage'), W=stage.clientWidth,H=stage.clientHeight;
+  if(c.type==='vs'){
+    const dot=card.querySelector('.dot');
+    const ping=phase<0.5?ease(phase*2):ease(2-phase*2);
+    dot.style.left=(70+ping*(W-140-14))+'px'; dot.style.top='67px';
+    dot.style.background=ping>0.85?'#9fe8c1':'#6ea8ff';
+    badge.style.left='50%';badge.style.top='14px';badge.style.transform=`translateX(-50%) translateY(${((1-fade)*5).toFixed(2)}px)`;
+  }else if(c.type==='count'){
+    const n=card.querySelector('.n');
+    const v=Math.round(c.n*ease(Math.min(1,phase*1.4)));
+    n.textContent=v.toLocaleString();
+    n.style.transform=`scale(${1+0.05*Math.sin(phase*Math.PI*2)})`;
+  }else if(c.type==='flow'){
+    const dot=card.querySelector('.dot');
+    dot.style.top=(46+ease(phase)*(H-92-14))+'px';
+    dot.style.background=phase>0.85?'#9fe8c1':'#6ea8ff';
+  }else if(c.type==='scan'){
+    const line=card.querySelector('.scanline');
+    const ping=phase<0.5?ease(phase*2):ease(2-phase*2);
+    line.style.top=(40+ping*64)+'px';
+  }else if(c.type==='morph'){
+    const A=card.querySelector('.morphA'),B=card.querySelector('.morphB');
+    const m=smooth(0.35,0.65,phase);
+    A.style.opacity=(1-m).toFixed(3); B.style.opacity=m.toFixed(3);
+    A.style.transform=`translateX(-50%) translateY(${(-m*10).toFixed(2)}px) scale(${(1-m*0.06).toFixed(3)})`;
+    B.style.transform=`translateX(-50%) translateY(${((1-m)*10).toFixed(2)}px) scale(${(0.94+m*0.06).toFixed(3)})`;
+  }else if(c.type==='stack'){
+    card.querySelectorAll('.lines div').forEach((r,k)=>{
+      const on=smooth(k/9,k/9+0.18,phase);
+      r.style.opacity=(0.15+0.85*on).toFixed(3);
+      r.style.transform=`translateX(${((1-on)*-14).toFixed(2)}px)`;
+    });
+  }else if(c.type==='cycle'){
+    const dot=card.querySelector('.dot');
+    const ang=-Math.PI/2+phase*Math.PI*2;
+    dot.style.left=(W/2+Math.cos(ang)*52-7)+'px';
+    dot.style.top=(H/2+Math.sin(ang)*52-7)+'px';
+    card.querySelector('.ring').style.transform=`rotate(${(phase*360).toFixed(1)}deg)`;
+  }else if(c.type==='balance'){
+    const tilt=Math.sin(phase*Math.PI*2)*7;
+    card.querySelector('.beam').style.transform=`rotate(${tilt.toFixed(2)}deg)`;
+    card.querySelector('.panL').style.transform=`translateY(${(Math.sin(phase*Math.PI*2)*10).toFixed(2)}px)`;
+    card.querySelector('.panR').style.transform=`translateY(${(-Math.sin(phase*Math.PI*2)*10).toFixed(2)}px)`;
+  }else if(c.type==='rings'){
+    [[card.querySelector('.ring1'),0],[card.querySelector('.ring2'),0.5]].forEach(([r,off])=>{
+      const p=(phase+off)%1, size=56+p*86;
+      r.style.width=size+'px';r.style.height=size+'px';
+      r.style.margin=(-size/2)+'px 0 0 '+(-size/2)+'px';
+      r.style.opacity=(0.85*(1-p)).toFixed(3);
+    });
+  }else if(c.type==='question'){
+    const q=card.querySelector('.q');
+    q.style.transform=`scale(${1+0.14*Math.sin(phase*Math.PI*2)}) rotate(${(Math.sin(phase*Math.PI*2)*6).toFixed(2)}deg)`;
+  }
  });
 };
 render(0);
