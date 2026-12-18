@@ -44,4 +44,4 @@ jobs:
           path: |
             ${{ runner.temp }}/self-proof/report.json
             ${{ runner.temp }}/self-proof/report.md
-            ${{ runner.temp }}/self-proof/python-regressions.log
+            ${{ runner.temp }}/self-proof/*.log
