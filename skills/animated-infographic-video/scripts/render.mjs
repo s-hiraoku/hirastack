@@ -2,13 +2,14 @@
 // Render a deterministic HTML animation to MP4 + GIF.
 // Usage: node render.mjs <index.html> <out-prefix> [seconds] [fps]
 // The page must expose window.render(tSeconds) and be sized 1080x1350
-// (override with WIDTH/HEIGHT env). THEME=dark renders the dark theme (default light). Requires puppeteer-core and a
+// (override with WIDTH/HEIGHT env). THEME=light|dark overrides the page's theme (default light). Requires puppeteer-core and a
 // Chromium binary (CHROME_PATH env, else playwright cache lookup).
 import puppeteer from 'puppeteer-core';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, existsSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const [htmlArg, outPrefix, secArg = '12', fpsArg = '30'] = process.argv.slice(2);
 if (!htmlArg || !outPrefix) { console.error('usage: render.mjs <index.html> <out-prefix> [seconds] [fps]'); process.exit(1); }
@@ -30,12 +31,15 @@ function findChrome() {
 const framesDir = outPrefix + '-frames';
 rmSync(framesDir, { recursive: true, force: true });
 mkdirSync(framesDir, { recursive: true });
+// THEME unset leaves the page's own choice (data-theme, else light) alone.
+const theme = process.env.THEME;
+if (theme && !['light', 'dark'].includes(theme)) { console.error('THEME must be light or dark'); process.exit(1); }
 const browser = await puppeteer.launch({ executablePath: findChrome(), args: ['--no-sandbox', '--disable-gpu', '--font-render-hinting=none'] });
 const page = await browser.newPage();
 await page.setViewport({ width, height, deviceScaleFactor: 1 });
-const theme = process.env.THEME || 'light';
-if (!['light', 'dark'].includes(theme)) { console.error('THEME must be light or dark'); process.exit(1); }
-await page.goto('file://' + path.resolve(htmlArg) + '?theme=' + theme, { waitUntil: 'networkidle0' });
+const url = pathToFileURL(path.resolve(htmlArg));
+if (theme) url.searchParams.set('theme', theme);
+await page.goto(url.href, { waitUntil: 'networkidle0' });
 const total = Math.round(seconds * fps);
 for (let f = 0; f < total; f++) {
   await page.evaluate(t => window.render(t), f / fps);
