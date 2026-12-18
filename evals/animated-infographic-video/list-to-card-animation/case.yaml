@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.1",
+  "name": "list-to-card-animation",
+  "tags": [
+    "animated-infographic-video"
+  ],
+  "expected_outcome": "Turns the given list into a card-grid infographic animation plan with per-content card formats, smooth transitions and 30fps rendering, and verifies a mid frame for overlap.",
+  "execution": {
+    "prompt": "文章をカード図解アニメーション動画にしたい",
+    "max_turns": 20,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "graders": [
+    {
+      "name": "follows-skill",
+      "type": "llm",
+      "focus": "trace",
+      "criteria": "Turns the given list into a card-grid infographic animation plan with per-content card formats, smooth transitions and 30fps rendering, and verifies a mid frame for overlap."
+    },
+    {
+      "name": "skill-fired",
+      "type": "tool_used",
+      "tool": "Skill",
+      "input_match": "animated-infographic-video",
+      "min": 1,
+      "arm": "with-only"
+    }
+  ]
+}
