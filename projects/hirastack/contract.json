@@ -15,10 +15,10 @@
     },
     {
       "path": "README.md",
-      "sha256": "f579c5330ecbd7fe013e06874415472d7c1e8bf3f53950fd1f988d1a67839d16",
+      "sha256": "7a0dff8fbdb06e5604304b0130e8deca94abfe79e6aca775137a640d716f89b4",
       "role": "normative",
       "review": "reviewed",
-      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、9ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。 一度古い版に置き換わったREADMEを直前の版に戻し。 staleのauditが出すreview_hints（moved/changed/past_end/missing）と、CLIは契約を書き換えないことを記載。 ai-video-frame-fixのリファレンス・前提・evalケースを追加。"
+      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、eval ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。 一度古い版に置き換わったREADMEを直前の版に戻し。 staleのauditが出すreview_hints（moved/changed/past_end/missing）と、CLIは契約を書き換えないことを記載。 冒頭で同じpluginにsamwiseの3スキルがあることを示し、doctorがsamwise-gardeningのpstack依存も確かめてmissing_pstack_skillsを出すと記載。 verify-designのevalケースplain-test-run-not-takenを表に追加。 animated-infographic-videoのリファレンス・前提（カード数/比率/Light・Dark対応、システムChrome含む）・evalケースを追加。 character-mv-videoのリファレンス・前提・evalケースを追加。 ai-video-frame-fixのリファレンス・前提・evalケースを追加。"
     },
     {
       "path": "THIRD_PARTY.md",
@@ -29,10 +29,10 @@
     },
     {
       "path": "docs/architecture.md",
-      "sha256": "12543e3f46b3f96072f6a45998e7cb509b3e6221290c86ca413aae95b91b8990",
+      "sha256": "53fce1914f6bea40c86af4f1025f1b435ceabda4739615593a1b70245881984c",
       "role": "normative",
       "review": "reviewed",
-      "summary": "汎用runnerの責務・contract・再利用の仕様。意味判断と機械検査、証拠scopeの限界を明示。 doctorは環境の報告だけで何も変更しない。 skillsは形式だけを検査しモデルを呼ばない。evalケース形式の正本はclaude plugin evalの読み込み処理。"
+      "summary": "汎用runnerの責務・contract・再利用の仕様。意味判断と機械検査、証拠scopeの限界を明示。 doctorは環境の報告だけで何も変更しない。 skillsは形式だけを検査しモデルを呼ばない。evalケース形式の正本はclaude plugin evalの読み込み処理。 doctorはopen-verified-prとsamwise-gardeningのpstack依存を任意として確かめ、足りないものをmissing_pstack_skillsにスキルごとに挙げ、~/.claude/plugins/syncedも探す。"
     },
     {
       "path": "docs/contract-format.md",
@@ -64,31 +64,31 @@
     },
     {
       "path": "skills/setup-hirastack/SKILL.md",
-      "sha256": "36fd1b9437da90a74b6aed943fc16d7bab00084efda0094c5c8974b38406a986",
+      "sha256": "86aca79044ab403c916815413b4302de2c77208157c463e996bad44df11f30bb",
       "role": "normative",
       "review": "reviewed",
-      "summary": "リポジトリごとの初回設定。doctorで前提を確認し、既存の契約・verify/形式検証スキルを探し、契約の置き場所とCLIの起動方法を利用者の確認後に`## hirastack`節へ書く。何もインストールせずグローバル設定を変えない。"
+      "summary": "リポジトリごとの初回設定。doctorで前提を確認し、既存の契約・verify/形式検証スキルを探し、契約の置き場所とCLIの起動方法を利用者の確認後に`## hirastack`節へ書く。何もインストールせずグローバル設定を変えない。 任意項目はopen-verified-prとsamwise-gardeningにだけ影響し、doctorのmissing_pstack_skillsが不足を示す。"
     },
     {
       "path": "skills/create-design-verification/SKILL.md",
-      "sha256": "c2de1fdc33d38ece8c737beca7a367f136691c4785e94f08bab2306a4c0cd664",
+      "sha256": "f6bde303fea2d698410c231c2a9abc5022645aefb6dbf05674326470caaaa44a",
       "role": "normative",
       "review": "reviewed",
-      "summary": "プロジェクト独立のagent workflow。作成・保守・実行の責務と出典・実証・権限を規定する。 単独導入時はpinしたcommitのuvxでCLI、GitHubでdocsを読む。 対象の`## hirastack`節（setup-hirastackが記録）を読む。 inventoryに--specを渡し、契約自身を文書に加えない（docs/配下のbundleでもcurrentになる）。"
+      "summary": "プロジェクト独立のagent workflow。作成・保守・実行の責務と出典・実証・権限を規定する。 単独導入時はpinしたcommitのuvxでCLI、GitHubでdocsを読む。 対象の`## hirastack`節（setup-hirastackが記録）を読む。 inventoryに--specを渡し、契約自身を文書に加えない（docs/配下のbundleでもcurrentになる）。 descriptionに起動条件（契約がまだない設計書の検証化）と、契約があるときの代わりのスキルを記載。"
     },
     {
       "path": "skills/maintain-design-verification/SKILL.md",
-      "sha256": "64406036ead2a1fe3196dd337730e8fa80d21b03f98ab1308b0e0dc6b3933ea9",
+      "sha256": "2d76666bae146892a1f35c5f0436f5006b4caa4bf5d2d137824111554ba4ace0",
       "role": "normative",
       "review": "reviewed",
-      "summary": "プロジェクト独立のagent workflow。作成・保守・実行の責務と出典・実証・権限を規定する。 単独導入時はpinしたcommitのuvxでCLI、GitHubでdocsを読む。 対象の`## hirastack`節（setup-hirastackが記録）を読む。 review_hintsは見直しの材料で、文を要件と照らしてから範囲やhashを写す。"
+      "summary": "プロジェクト独立のagent workflow。作成・保守・実行の責務と出典・実証・権限を規定する。 単独導入時はpinしたcommitのuvxでCLI、GitHubでdocsを読む。 対象の`## hirastack`節（setup-hirastackが記録）を読む。 review_hintsは見直しの材料で、文を要件と照らしてから範囲やhashを写す。 descriptionに起動条件（設計書・引用文・入口の変化、auditのstale、追従の依頼）を記載。"
     },
     {
       "path": "skills/verify-design/SKILL.md",
-      "sha256": "4ee324c055820cbd83d4a0f7f520ba773f1092ecb4fbe95a59156b0973ff932e",
+      "sha256": "bd6dc0b70f54f2a38431dab5bac283f51592972fc0bafdef9588340c2b9fcbab",
       "role": "normative",
       "review": "reviewed",
-      "summary": "プロジェクト独立のagent workflow。作成・保守・実行の責務と出典・実証・権限を規定する。 単独導入時はpinしたcommitのuvxでCLI、GitHubでdocsを読む。 対象の`## hirastack`節（setup-hirastackが記録）を読む。"
+      "summary": "プロジェクト独立のagent workflow。作成・保守・実行の責務と出典・実証・権限を規定する。 単独導入時はpinしたcommitのuvxでCLI、GitHubでdocsを読む。 対象の`## hirastack`節（setup-hirastackが記録）を読む。 descriptionに起動条件（契約がある状態で設計どおりかを問われたとき）と、ただのテスト実行は対象外であることを記載。"
     },
     {
       "path": "skills/open-verified-pr/SKILL.md",
@@ -124,6 +124,27 @@
       "role": "normative",
       "review": "reviewed",
       "summary": "samwiseの棚卸し。対象リポジトリをコードの形からagentの判断までの7層で見て、各行が合否を返すシェルのコマンドの台帳(既定docs/samwise/ledger.md、git check-ignoreで除外なら止めて聞く)に残す。既存の台帳はコマンドを回して状態だけ更新し、判断は行を書く1回に限る。形式検証ごとにCIで回るかと同期commitからのずれの2行(同期commitは記録があればそこから読み、無ければ行に書いてgardeningが動かす)。再surveyは既存の行が覆わない穴だけ足す。2回回して結果が変わる行は手動にする。手動の行を自動で合格にしない。読むだけで書くのは台帳だけ。 2回の実行で安定しても正しいとは限らないので、pass行は作業用コピーで安全策を外してfailすることを一度確かめ、CIの行は依存の宣言でなくCIの呼び出しを、複数対象の行は対象ごとに確かめる。"
+    },
+    {
+      "path": "skills/animated-infographic-video/SKILL.md",
+      "sha256": "09289d6d7969328dbb7e54802aaeb1d5d8e0c9ef87b807dd150a92b8c185818e",
+      "role": "context",
+      "review": "reviewed",
+      "summary": "文章・要約・比較・手順をカード図解のアニメーション（MP4/GIF）にする汎用スキル。カード数と画面比率（4:5/16:9/9:16/1:1）に応じて自動レイアウトし、HTML/CSS/SVGをwindow.render(t)で決定論的に描き（基本Light、THEME=darkでDark）、--preview検査後にpuppeteer-coreとffmpegでレンダリングする。設計検証とは独立で、hirastackの契約やCLIを使わない。"
+    },
+    {
+      "path": "skills/character-mv-video/SKILL.md",
+      "sha256": "5c46c296ab12eb4afac87358170643304517a7a3feb1597c120a56bf3ef65383",
+      "role": "context",
+      "review": "reviewed",
+      "summary": "キャラクターや被写体のリファレンス画像を基準に、尺・画面比率・画風・音声を可変で指定したマルチカットAI動画の設計・プロンプト作成・生成を行う汎用スキル。ツール有無の両モードに対応し、局所フレーム破綻の修復はai-video-frame-fixへ委ねる。設計検証とは独立。"
+    },
+    {
+      "path": "skills/character-mv-video/assets/prompt-template.md",
+      "sha256": "1c4a344b99dac26d7f244a1d24c9e5ce099475bcbd369751de63c035ee299890",
+      "role": "context",
+      "review": "reviewed",
+      "summary": "テーマ衣装リファレンス画像プロンプトと、秒数タイムスタンプ・音声・モブ分離を含むマルチカット動画プロンプトの汎用テンプレート。"
     },
     {
       "path": "skills/ai-video-frame-fix/SKILL.md",
@@ -266,7 +287,7 @@
           "path": "docs/architecture.md",
           "start": 29,
           "end": 29,
-          "excerpt_sha256": "e8b4895ca59bac482c2cb3af656ab92b2e7162fc410f9a634b8d4c110329062b"
+          "excerpt_sha256": "bdc50f8f4c525c390e1cc5c4dd2250985dafccf55d912abeb1fe3ef82b33f653"
         },
         {
           "path": "AGENTS.md",

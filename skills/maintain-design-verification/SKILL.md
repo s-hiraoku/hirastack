@@ -1,6 +1,6 @@
 ---
 name: maintain-design-verification
-description: Maintain an existing source-cited design verification contract when design, implementation, dependencies, public surfaces or verification evidence change, without weakening requirements to fit regressions.
+description: Maintain an existing source-cited design verification contract when design, implementation, dependencies, public surfaces or verification evidence change, without weakening requirements to fit regressions. Use when a design document, cited text or public entry point changed, when `hirastack audit` reports the contract stale, or when the user asks to bring the verification contract back in line with the design or code.
 ---
 
 # Maintain design verification

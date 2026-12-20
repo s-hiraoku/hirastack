@@ -1,6 +1,6 @@
 ---
 name: create-design-verification
-description: Create a source-cited design verification contract and project-local verification skill from all project design documents; prove the generated harness with real behavior and negative controls.
+description: Create a source-cited design verification contract and project-local verification skill from all project design documents; prove the generated harness with real behavior and negative controls. Use when the user wants a repo's design documents turned into checks that prove the code still follows them, such as "make our design verifiable" or "tie the tests to the design doc", and the target has no verification contract yet. With an existing contract, use maintain-design-verification or verify-design instead.
 ---
 
 # Create design verification
