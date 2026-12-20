@@ -22,7 +22,7 @@ Resolve the CLI:
 - When this skill sits inside a hirastack checkout or plugin, the root is two levels above this skill and holds `hirastack/cli.py`. Run `python3 -m hirastack` from that root.
 - Otherwise, when this skill was installed alone (for example with `npx skills add` or `gemini skills install`), use `uvx --from git+https://github.com/s-hiraoku/hirastack@<commit> hirastack`. Resolve the current commit of `main` with `git ls-remote https://github.com/s-hiraoku/hirastack main`, and pin it. Use `pipx run --spec git+https://github.com/s-hiraoku/hirastack@<commit> hirastack` when `uv` is missing.
 
-Run `<cli> doctor --target <target>` and keep its JSON. A missing required tool (Python 3.11 or later, Git, a readable POSIX `ps`) blocks every CLI step. Missing optional items matter only for open-verified-pr on a project that has formal verification.
+Run `<cli> doctor --target <target>` and keep its JSON. A missing required tool (Python 3.11 or later, Git, a readable POSIX `ps`) blocks every CLI step. Missing optional items matter only for open-verified-pr on a project that has formal verification, and for samwise-gardening; doctor's `missing_pstack_skills` names what each of them lacks.
 
 ## 2. Present findings and ask
 

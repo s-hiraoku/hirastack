@@ -4,6 +4,8 @@
 
 agent は設計書を読んで実装を進めますが、しばらくすると設計と実装がずれ、検証は古くなり、「テストは通った」がどの設計を証明したのか分からなくなります。hirastack は、設計書の行と検証を結び付けた契約を対象リポジトリに置き、そのずれを見える形で残します。CLI は意味や優先順位を決めません。設計の解釈は agent と利用者が行います。
 
+同じ plugin には、もう一つの道具として、コードベースの庭師 samwise の3つのスキル（samwise-getting-started、samwise-gardening、samwise-survey）も入っています。リポジトリで繰り返される間違いや、CI にない検査のような穴を見つけ、再発を止める規則にして小さな PR で出します。設計検証とは独立していて、使わなければ何もしません。
+
 [mattpocock/skills](https://github.com/mattpocock/skills) と [pstack](https://github.com/cursor/plugins/tree/main/pstack) と組み合わせて使う前提で作っています。
 
 ## 導入（30秒）
@@ -86,7 +88,7 @@ plugin は CLI と docs も一緒に入れます。Gemini CLI と skills.sh は�
 
 agent の中で、リポジトリごとに一度だけ実行します。次のことをします。
 
-- `hirastack doctor` で Python・Git・`ps` と、open-verified-pr が使う Node・Java・pstack のスキルを確認する（何もインストールしない）
+- `hirastack doctor` で Python・Git・`ps` と、open-verified-pr が使う Node・Java、open-verified-pr と samwise-gardening が使う pstack のスキルを確認する（何もインストールしない）。足りない pstack のスキルは `missing_pstack_skills` にスキルごとに出る
 - 既存の検証契約、プロジェクト用 verify スキル、形式検証スキルを探す
 - 検証契約を置く場所（既定は `docs/design-verification/`）と CLI の起動方法を聞き、`CLAUDE.md` か `AGENTS.md` の `## hirastack` 節に書く
 
