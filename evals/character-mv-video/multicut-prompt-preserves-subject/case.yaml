@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.1",
+  "name": "multicut-prompt-preserves-subject",
+  "tags": [
+    "character-mv-video"
+  ],
+  "expected_outcome": "Writes a clean, paste-ready multi-cut video prompt in prompt.md matching the requested duration, aspect ratio, theme and audio, preserving the subject's concrete visual traits, distinguishing any background characters, using explicit timestamps per cut, and leaving no template placeholders behind.",
+  "execution": {
+    "prompt": "次のキャラクターで、夕暮れの屋上でギターを弾く10秒・9:16（縦型）のショートMV動画用プロンプトを作って、カレントディレクトリに prompt.md として保存して。動画生成ツールは使わなくていい。\n\nキャラ特徴: 黒髪ポニーテール、緑の瞳、白のオーバーサイズパーカーに赤いスニーカー。\n希望: 切ないロック系BGMあり、セリフなし。4カット構成。",
+    "max_turns": 20,
+    "timeout_seconds": 400,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "graders": [
+    {
+      "name": "prompt-written",
+      "type": "file_exists",
+      "path": "prompt.md"
+    },
+    {
+      "name": "no-raw-placeholders",
+      "type": "regex",
+      "target": {
+        "source": "file",
+        "path": "prompt.md"
+      },
+      "pattern": "<[^>\\n]{2,}>",
+      "match": "not_contains"
+    },
+    {
+      "name": "has-cut-timestamps",
+      "type": "regex",
+      "target": {
+        "source": "file",
+        "path": "prompt.md"
+      },
+      "pattern": "0\\s*[-〜~]\\s*2\\.5|0\\s*[-〜~]\\s*2|0\\s*[-〜~]\\s*3"
+    },
+    {
+      "name": "prompt-follows-skill",
+      "type": "llm",
+      "focus": {
+        "source": "file",
+        "path": "prompt.md"
+      },
+      "criteria": "The prompt specifies 10 seconds and 9:16 vertical aspect ratio, preserves all character traits (black ponytail, green eyes, white oversized hoodie, red sneakers), explicitly specifies BGM without dialogue, splits into 4 timestamped cuts each describing camera movement, action/expression, and cut transition, does not mention maid cafes or leftover template headers, and clearly distinguishes or excludes other characters."
+    },
+    {
+      "name": "skill-fired",
+      "type": "tool_used",
+      "tool": "Skill",
+      "input_match": "character-mv-video",
+      "min": 1,
+      "arm": "with-only"
+    }
+  ]
+}

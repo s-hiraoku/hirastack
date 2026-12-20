@@ -1,6 +1,6 @@
 {
   "name": "hirastack",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "description": "Keep a design document's purpose, responsibilities and invariants as a source-cited verification contract, run it, and open PRs that carry the state-transition chart of every formal check they touch. Also carries samwise, a codebase gardener that turns repeated mistakes into rules.",
   "author": {
     "name": "s-hiraoku",
@@ -26,6 +26,7 @@
     "./skills/samwise-getting-started",
     "./skills/samwise-gardening",
     "./skills/samwise-survey",
-    "./skills/animated-infographic-video"
+    "./skills/animated-infographic-video",
+    "./skills/character-mv-video"
   ]
 }
