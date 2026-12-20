@@ -5,6 +5,7 @@ Requires Python 3.11+, Pillow (`pip install pillow`), and `ffmpeg` / `ffprobe` o
 """
 
 import argparse
+from fractions import Fraction
 import json
 import math
 from pathlib import Path
@@ -278,25 +279,38 @@ def cmd_encode(args):
     meta = json.loads((work / "meta.json").read_text())
     pad = int(meta.get("pad", 4))
     fps = str(meta["fps"])
-    for fp in sorted(frames_dir.glob("f*.png")):
+    frame_files = sorted(frames_dir.glob("f*.png"))
+    if not frame_files:
+        sys.exit(f"no extracted frames found in {frames_dir}")
+    for fp in frame_files:
         override = patched_dir / fp.name
         src = override if override.is_file() else fp
         (merged_dir / fp.name).symlink_to(src.resolve())
 
+    # Base duration on the video stream (never cut video frames when audio is shorter);
+    # cap only the audio input so a longer audio track does not extend the video container.
+    video_duration = float(len(frame_files) / Fraction(fps))
     cmd = [
         "ffmpeg", "-y", "-v", "error",
         "-framerate", fps,
         "-i", str(merged_dir / f"f%0{pad}d.png"),
+        "-t", f"{video_duration:.6f}",
         "-i", str(args.source_video),
         "-map", "0:v:0",
         "-map", "1:a?",
         "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-        "-c:a", "copy", "-shortest", "-movflags", "+faststart",
+        "-c:a", "copy", "-movflags", "+faststart",
         str(args.out),
     ]
     subprocess.run(cmd, check=True)
-    print(json.dumps({"encoded": str(args.out), "fps": fps, "patched_count": len(list(patched_dir.glob("f*.png"))) if patched_dir.is_dir() else 0}, indent=2))
+    print(json.dumps({
+        "encoded": str(args.out),
+        "fps": fps,
+        "frames": len(frame_files),
+        "video_duration": round(video_duration, 6),
+        "patched_count": len(list(patched_dir.glob("f*.png"))) if patched_dir.is_dir() else 0,
+    }, indent=2))
 
 
 def cmd_compare(args):
