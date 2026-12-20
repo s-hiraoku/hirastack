@@ -9,9 +9,10 @@
     {
       "name": "hirastack",
       "source": "./",
-      "description": "Source-cited design verification contracts, their runner, and verified PRs with state-transition charts.",
+      "description": "Source-cited design verification contracts, their runner, verified PRs with state-transition charts, and the samwise codebase gardener.",
       "category": "engineering",
       "keywords": [
+        "samwise",
         "design",
         "verification",
         "formal-verification",
