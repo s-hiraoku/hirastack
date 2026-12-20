@@ -219,6 +219,41 @@ def audit(spec, root, contract=None):
     return findings
 
 
+def review_hints(spec, root):
+    # What a reviewer needs to re-pin by hand. Nothing here is written back: a pin changes only after review.
+    hints = []
+    for doc in spec["documents"]:
+        path = inside(root, doc["path"])
+        current = digest(path.read_bytes()) if path.is_file() else None
+        if current != doc["sha256"]:
+            hints.append({"kind": "document", "path": doc["path"], "recorded_sha256": doc["sha256"], "current_sha256": current})
+    files = {}
+    for req in spec["requirements"]:
+        for cite in req["citations"]:
+            if cite["path"] not in files:
+                path = inside(root, cite["path"])
+                files[cite["path"]] = path.read_bytes().decode("utf-8").splitlines(keepends=True) if path.is_file() else None
+            lines = files[cite["path"]] or []
+            start, end = cite["start"], cite["end"]
+            if end <= len(lines) and digest("".join(lines[start - 1:end]).encode()) == cite["excerpt_sha256"]:
+                continue
+            width = end - start + 1
+            moved = [{"start": s, "end": s + width - 1} for s in range(1, len(lines) - width + 2) if digest("".join(lines[s - 1:s - 1 + width]).encode()) == cite["excerpt_sha256"]]
+            hint = {"kind": "citation", "requirement": req["id"], "path": cite["path"], "recorded": {"start": start, "end": end}}
+            if moved:
+                hint |= {"status": "moved", "same_text_at": moved}
+            elif files[cite["path"]] is None:
+                hint |= {"status": "missing"}
+            elif end > len(lines):
+                # No hash: a hash of the lines that remain would cite less than the requirement did.
+                hint |= {"status": "past_end", "line_count": len(lines)}
+            else:
+                text = "".join(lines[start - 1:end])
+                hint |= {"status": "changed", "text_now_at_recorded_lines": text, "excerpt_sha256_now": digest(text.encode())}
+            hints.append(hint)
+    return hints
+
+
 def stop_group(process):
     # A check must be finite. An exited parent may have left live children behind.
     def active():
@@ -602,7 +637,10 @@ def main(argv=None):
         spec = json.loads(data)
         if args.action == "audit":
             issues = audit(spec, root, args.spec)
-            print(json.dumps({"status": "stale" if issues else "current", "findings": issues}, indent=2, ensure_ascii=False))
+            result = {"status": "stale" if issues else "current", "findings": issues}
+            if issues:
+                result["review_hints"] = review_hints(spec, root)
+            print(json.dumps(result, indent=2, ensure_ascii=False))
             return 2 if issues else 0
         report = run(spec, root, args.out.resolve(), args.execute, digest(data), args.spec.resolve().parent, args.spec)
         print(json.dumps({"overall": report["overall"], "report": str(args.out.resolve() / "report.json")}, indent=2))
