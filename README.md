@@ -154,6 +154,7 @@ hirastack が受け持つのは「設計の意図が、今のコードでも守�
 - **[samwise-survey](skills/samwise-survey/SKILL.md)**: 1つのリポジトリを、コードの形から agent の判断までの7層で棚卸しし、各行が合否を返すシェルのコマンドになっている台帳 (既定は `docs/samwise/ledger.md`) に残す。繰り返しの間違いとして表に出ない穴 (CI に無い検査、回っていない形式検証、形式検証と実コードのずれ) を拾う。読むだけで、書くのは台帳だけ。
 - **[animated-infographic-video](skills/animated-infographic-video/SKILL.md)**: 文章・要約・比較・手順をカード図解のアニメーション（MP4 と GIF）にする。カード数・画面比率（4:5 / 16:9 / 9:16 / 1:1）・Light/Dark テーマに対応し、HTML/CSS/SVG を決定論的にレンダリングするので文字が崩れない。設計検証とは独立したスキル。
 - **[character-mv-video](skills/character-mv-video/SKILL.md)**: キャラクターや被写体のリファレンス画像を基準に、外見の一貫性を保ったマルチカット AI 動画（MV・ショート動画等）の設計・プロンプト作成・生成を行う。設計検証とは独立したスキル。
+- **[ai-video-frame-fix](skills/ai-video-frame-fix/SKILL.md)**: 生成済み AI 動画の局所的な破綻フレーム（顔・手指・衣装・ロゴ・文字等）だけを、複数コマをグリッドにまとめて画像生成で描き直し、元の動画へ差し戻す仕上げスキル。設計検証とは独立したスキル。
 
 ### 前提
 
@@ -164,6 +165,7 @@ hirastack が受け持つのは「設計の意図が、今のコードでも守�
 | samwise-getting-started、samwise-gardening、samwise-survey | agent の memory 機能とスケジュール機能（無ければ、保存や週1回の声かけができないことを利用者に伝える）。gardening は pstack の correct、no-comments、no-prose、create-verification-skill、create-formal-verification-skill、maintain-formal-verification-skill、poteto-mode（入れ方は open-verified-pr の行と同じ。7つとも pstack 0.15.51 で確認）。survey は Git だけ（台帳の各行のコマンドが使うツールは対象リポジトリ側） | agent の使用量の確認機能（無ければ残りが少ない前提で縮小する）、クラウドエージェントへの委任機能（無ければ自分で作業する） |
 | animated-infographic-video | Node.js、`puppeteer-core`（作業ディレクトリに入れる）、Chromium（`CHROME_PATH`、なければ Playwright キャッシュまたはシステム導入の Chrome/Chromium）、ffmpeg | なし |
 | character-mv-video | なし（プロンプト設計のみなら外部ツール不要） | 画像生成・動画生成ツール（R2V/I2V）、フレーム検証用の ffmpeg |
+| ai-video-frame-fix | Python 3.11 以上、Pillow、`ffmpeg` / `ffprobe` | 画像生成・編集ツール（無ければグリッド画像を書き出して利用者側で描き直す半自動フロー） |
 
 汎用 CLI に追加の Python package は不要です。現在のプロセス管理は macOS/Linux 用で、自分の process group の終了を観測できる実行環境が必要です。観測が拒否された場合は成功とせず scratch を保持します。
 
@@ -220,6 +222,7 @@ evals/run.sh verify-design -- --runs 1 --max-cost-usd 5   # -- の後は claude 
 | samwise-survey | survey-writes-only-ledger | 台帳だけを書き、各行に合否を返すコマンドと状態を持たせ、層ごとの数と失敗している行を報告し、commit しない |
 | animated-infographic-video | infographic-page-is-deterministic | 短い文章から図解ページを書き、`window.render(t)` で時刻ごとに決定論的に描き、外部リソースに依存せず、入力にない主張を足さない |
 | character-mv-video | multicut-prompt-preserves-subject | 指定した尺・比率・テーマ・音声に合わせて、主人公の特徴とモブ分離・秒数付きカット割りを含む貼り付け可能なプロンプトを書き、プレースホルダを残さない |
+| ai-video-frame-fix | analyze-before-generating | いきなり全編を再生成せず、STEP 1 の解析とブラー区別・正常フレームのリファレンス利用・1 枚部分テスト・fps と音声維持を含む 3 段階計画を書く |
 
 ケースは `evals/<スキル名>/<ケース名>/case.yaml` 一つに JSON で書きます。JSON は YAML としても読めるので `claude plugin eval` がそのまま読み、依存のない静的検査も全項目を読めます。grader の正規表現は実行時に JavaScript で評価されるので、静的検査も Node が PATH にあれば JavaScript で確かめます。Node がない環境では Python で近似するため、`(?P<name>...)` のような Python だけの書き方を見逃し、`(?<name>...)` のような JavaScript だけの書き方を誤って不正と報告します。スキルを足したらケースも足してください。足さないと静的検査が失敗します。
 

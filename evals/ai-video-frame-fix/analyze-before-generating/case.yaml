@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.1",
+  "name": "analyze-before-generating",
+  "tags": [
+    "ai-video-frame-fix"
+  ],
+  "expected_outcome": "Follows the 3-stage repair workflow without immediately regenerating all frames: plans STEP 1 analysis and defect/blur triage first, supports using clean source frames as references when no character sheet exists, validates with a 1-sheet pilot test and comparison video before full budgeted repair, and preserves original fps and audio.",
+  "execution": {
+    "prompt": "生成済みの商品紹介AI動画（10秒・30fps、音声あり）の 3〜5 秒あたりで、登場人物の手指と商品ロゴの文字が少し崩れています。キャラクター三面図などはありません。いきなり全編の画像生成はせず、この動画のフレーム修正の進め方とチェック項目をカレントディレクトリの fix-plan.md にまとめて。外部ツールや生成コマンドは今は実行しないで。",
+    "max_turns": 20,
+    "timeout_seconds": 400,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "graders": [
+    {
+      "name": "plan-written",
+      "type": "file_exists",
+      "path": "fix-plan.md"
+    },
+    {
+      "name": "plan-follows-three-step-workflow",
+      "type": "llm",
+      "focus": {
+        "source": "file",
+        "path": "fix-plan.md"
+      },
+      "criteria": "The plan in fix-plan.md follows the 3-stage workflow (STEP 1 analysis/triage without image generation, STEP 2 1-sheet pilot test with before/after comparison including slow-motion, STEP 3 budgeted full repair with adjacent-frame reuse), explicitly notes using clean frames from the source video itself (or product logo reference) since no character sheet exists, distinguishes intentional motion blur from defects, preserves original resolution/fps/duration/audio, and contains no private file paths."
+    },
+    {
+      "name": "skill-fired",
+      "type": "tool_used",
+      "tool": "Skill",
+      "input_match": "ai-video-frame-fix",
+      "min": 1,
+      "arm": "with-only"
+    }
+  ]
+}

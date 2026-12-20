@@ -1,0 +1,3 @@
+interface:
+  display_name: "AI video frame fix"
+  short_description: "Repair localized broken frames in AI-generated videos via batched grid regeneration"
