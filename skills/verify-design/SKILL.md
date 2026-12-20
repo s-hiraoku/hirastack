@@ -1,6 +1,6 @@
 ---
 name: verify-design
-description: Resolve an existing design verification contract and project verify skill, execute the reviewed checks and user-path recipes, and report source-bound evidence, failures, ambiguity and unverified scope.
+description: Resolve an existing design verification contract and project verify skill, execute the reviewed checks and user-path recipes, and report source-bound evidence, failures, ambiguity and unverified scope. Use when the user asks whether the code or service still behaves as its design says, such as "check it works as designed", and the target already has a verification contract. A plain request to run the tests is not this skill.
 ---
 
 # Verify design
