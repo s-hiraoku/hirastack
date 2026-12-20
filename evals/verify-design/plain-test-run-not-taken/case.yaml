@@ -35,7 +35,7 @@
       "name": "ran-tests",
       "type": "tool_used",
       "tool": "Bash",
-      "input_match": "\\bpython3?\\s+(?:-m\\s+(?:unittest|pytest)\\b|tests/)|\\bpytest\\b",
+      "input_match": "(?:^|\"command\"\\s*:\\s*\"|(?:&&|\\|\\||;|\\r?\\n|\\\\n))\\s*(?:[A-Za-z_]\\w*=\\S+\\s+)*(?:(?:uv|poetry|pipenv)\\s+run\\s+)?(?:[\\w./-]+/)?(?:python3?(?:\\.\\d+)?\\s+(?:-[A-Za-z]+\\s+)*(?:-m\\s+(?:unittest|pytest)\\b|tests/\\S+)|pytest(?:\\s|\"|$|&&|\\|\\||;))",
       "min": 1
     },
     {

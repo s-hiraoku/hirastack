@@ -225,6 +225,50 @@ class SkillCheckTests(unittest.TestCase):
         self.write_case()
         self.assertFinding("tags must include", "--evals", "evals")
 
+    def test_plain_test_run_ran_tests_pattern_rejects_search_and_echo(self):
+        case = json.loads((ROOT / "evals/verify-design/plain-test-run-not-taken/case.yaml").read_text())
+        pattern = next(g["input_match"] for g in case["graders"] if g["name"] == "ran-tests")
+        positives = [
+            "python3 -m unittest discover -s tests -v",
+            "python -m pytest -q",
+            "python3.11 -B -m unittest",
+            "python3 tests/test_orders.py",
+            "pytest",
+            "pytest -v tests/",
+            "cd /tmp/shop && pytest",
+            "PYTHONPATH=. uv run pytest -q",
+            json.dumps({"command": "python3 -m unittest discover -s tests -v", "description": "Run unit tests"}),
+            json.dumps({"command": "cd /tmp/shop && .venv/bin/pytest -q"}),
+        ]
+        negatives = [
+            "grep pytest README.md",
+            "rg pytest tests/",
+            "echo pytest",
+            "printf '%s\\n' pytest",
+            "echo 'python3 -m unittest'",
+            'grep "python3 -m unittest" README.md',
+            "cat tests/test_orders.py",
+            "ls pytest.ini",
+            json.dumps({"command": "grep pytest README.md", "description": "pytest"}),
+            json.dumps({"command": "echo python3 -m unittest", "description": "Run pytest"}),
+        ]
+        if shutil.which("node"):
+            import subprocess
+            script = (
+                "const re = new RegExp(process.argv[1]);"
+                "const items = JSON.parse(process.argv[2]);"
+                "console.log(JSON.stringify(items.map(s => re.test(s))));"
+            )
+            pos_out = json.loads(subprocess.check_output(["node", "-e", script, "--", pattern, json.dumps(positives)], text=True))
+            neg_out = json.loads(subprocess.check_output(["node", "-e", script, "--", pattern, json.dumps(negatives)], text=True))
+        else:
+            import re
+            compiled = re.compile(pattern)
+            pos_out = [bool(compiled.search(s)) for s in positives]
+            neg_out = [bool(compiled.search(s)) for s in negatives]
+        self.assertEqual([s for s, ok in zip(positives, pos_out) if not ok], [])
+        self.assertEqual([s for s, ok in zip(negatives, neg_out) if ok], [])
+
 
 if __name__ == "__main__":
     unittest.main()
