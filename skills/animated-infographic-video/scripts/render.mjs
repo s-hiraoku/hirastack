@@ -165,41 +165,42 @@ try {
       outs.push(`${p} (t=${samples[i].toFixed(2)}s)`);
     }
     console.log('preview:', outs.join(', '));
-    process.exit(layoutIssues.length ? 2 : 0);
-  }
+    // exitCode, not process.exit(), so finally still closes the browser.
+    process.exitCode = layoutIssues.length ? 2 : 0;
+  } else {
+    const framesDir = outPrefix + '-frames';
+    rmSync(framesDir, { recursive: true, force: true });
+    mkdirSync(framesDir, { recursive: true });
 
-  const framesDir = outPrefix + '-frames';
-  rmSync(framesDir, { recursive: true, force: true });
-  mkdirSync(framesDir, { recursive: true });
+    const total = Math.round(seconds * fps);
+    const pad = Math.max(4, String(total).length);
+    for (let f = 0; f < total; f++) {
+      await page.evaluate(t => window.render(t), f / fps);
+      await page.screenshot({ path: path.join(framesDir, `f${String(f).padStart(pad, '0')}.png`) });
+      if (f % 60 === 0) console.log(`frame ${f}/${total}`);
+    }
+    if (pageErrors.length) {
+      throw new Error('page errors during render:\n' + pageErrors.join('\n'));
+    }
 
-  const total = Math.round(seconds * fps);
-  const pad = Math.max(4, String(total).length);
-  for (let f = 0; f < total; f++) {
-    await page.evaluate(t => window.render(t), f / fps);
-    await page.screenshot({ path: path.join(framesDir, `f${String(f).padStart(pad, '0')}.png`) });
-    if (f % 60 === 0) console.log(`frame ${f}/${total}`);
+    const pattern = path.join(framesDir, `f%0${pad}d.png`);
+    const gifWidth = Number(process.env.GIF_WIDTH || Math.min(540, width));
+    execFileSync('ffmpeg', [
+      '-y', '-v', 'error',
+      '-framerate', String(fps), '-i', pattern,
+      '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p',
+      '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+      '-r', String(fps), '-movflags', '+faststart',
+      outPrefix + '.mp4',
+    ]);
+    execFileSync('ffmpeg', [
+      '-y', '-v', 'error',
+      '-framerate', String(fps), '-i', pattern,
+      '-vf', `fps=15,scale=${gifWidth}:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff:reserve_transparent=0[p];[b][p]paletteuse=dither=bayer:bayer_scale=3`,
+      outPrefix + '.gif',
+    ]);
+    console.log('done:', outPrefix + '.mp4', outPrefix + '.gif');
   }
-  if (pageErrors.length) {
-    throw new Error('page errors during render:\n' + pageErrors.join('\n'));
-  }
-
-  const pattern = path.join(framesDir, `f%0${pad}d.png`);
-  const gifWidth = Number(process.env.GIF_WIDTH || Math.min(540, width));
-  execFileSync('ffmpeg', [
-    '-y', '-v', 'error',
-    '-framerate', String(fps), '-i', pattern,
-    '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p',
-    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-    '-r', String(fps), '-movflags', '+faststart',
-    outPrefix + '.mp4',
-  ]);
-  execFileSync('ffmpeg', [
-    '-y', '-v', 'error',
-    '-framerate', String(fps), '-i', pattern,
-    '-vf', `fps=15,scale=${gifWidth}:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff:reserve_transparent=0[p];[b][p]paletteuse=dither=bayer:bayer_scale=3`,
-    outPrefix + '.gif',
-  ]);
-  console.log('done:', outPrefix + '.mp4', outPrefix + '.gif');
 } finally {
   await browser.close();
 }
