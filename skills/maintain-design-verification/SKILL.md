@@ -9,7 +9,7 @@ Resolve the target, existing contract, generated verify skill and feature map. I
 
 ## Audit and source review
 
-Run `python3 -m hirastack audit --target "$TARGET" --spec "$BUNDLE/contract.json"` and inspect `git diff` since `project.baseline`, dependency changes and new entry points. Re-enumerate design material and external references. New/deleted/renamed documents, cited text changes and changed test semantics all need review. Do not refresh hashes just to make audit pass.
+Run `python3 -m hirastack audit --target "$TARGET" --spec "$BUNDLE/contract.json"` and inspect `git diff` since `project.baseline`, dependency changes and new entry points. Re-enumerate design material and external references. New/deleted/renamed documents, cited text changes and changed test semantics all need review. Do not refresh hashes just to make audit pass. A stale audit lists `review_hints`: a `moved` citation names where the same text now sits, a `changed` one shows the text now at the recorded lines. Read that text against the requirement before you copy any range or hash from a hint; a hint is material for the review, never the review itself.
 
 Check the feature index against actual sibling files and public routes/commands. Use one read-only source reader per affected feature/subsystem; each returns behavior, source citations, likely design/doc/harness drift and one bounded live recipe. Source readers do not edit or drive the app. The coordinator checks every returned citation and reconciles overlapping recipes.
 

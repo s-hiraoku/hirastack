@@ -15,10 +15,10 @@
     },
     {
       "path": "README.md",
-      "sha256": "93fc9f4ba44c9bf653178db051c4ff037303512ec813893a704261810b736f46",
+      "sha256": "8e201f92d98d06bb3485d02fc750a3e92a5cbb235a05b64ce114e1c5db9d402d",
       "role": "normative",
       "review": "reviewed",
-      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、9ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。 一度古い版に置き換わったREADMEを直前の版に戻し。"
+      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、9ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。 一度古い版に置き換わったREADMEを直前の版に戻し。 staleのauditが出すreview_hints（moved/changed/past_end/missing）と、CLIは契約を書き換えないことを記載。"
     },
     {
       "path": "THIRD_PARTY.md",
@@ -36,10 +36,10 @@
     },
     {
       "path": "docs/contract-format.md",
-      "sha256": "98fc3a88be052f242385f2899a76a2a9cab89e44c9f7de05487b288e331b4377",
+      "sha256": "c539ec8a8408112baf63a13bfb16addb498c3c6e185bb9448037065aebffa0fc",
       "role": "normative",
       "review": "reviewed",
-      "summary": "契約v1の形式。代表言語のassertion protocol（TAP/unittest/JUnit XML/Jest・Vitest JSON/go test -json/cargo test）と共通の判定規則、reportは新規evidence配下に限定。 文書探索は--specの契約ファイル自身だけを除き、documentsに契約自身を載せた契約は拒否する。同じbundleの他の文書は探索対象。"
+      "summary": "契約v1の形式。代表言語のassertion protocol（TAP/unittest/JUnit XML/Jest・Vitest JSON/go test -json/cargo test）と共通の判定規則、reportは新規evidence配下に限定。 文書探索は--specの契約ファイル自身だけを除き、documentsに契約自身を載せた契約は拒否する。同じbundleの他の文書は探索対象。 staleのauditのreview_hintsの各statusを定義し、移動先が1つでも自動採用しないと明記。"
     },
     {
       "path": "docs/reuse.md",
@@ -78,10 +78,10 @@
     },
     {
       "path": "skills/maintain-design-verification/SKILL.md",
-      "sha256": "86dfd3f1941385699d85b2d42eccdbc03aa5abfaae50a4fbac5de0e13a6ff8e5",
+      "sha256": "2d76666bae146892a1f35c5f0436f5006b4caa4bf5d2d137824111554ba4ace0",
       "role": "normative",
       "review": "reviewed",
-      "summary": "プロジェクト独立のagent workflow。作成・保守・実行の責務と出典・実証・権限を規定する。 単独導入時はpinしたcommitのuvxでCLI、GitHubでdocsを読む。 対象の`## hirastack`節（setup-hirastackが記録）を読む。 descriptionに起動条件（設計書・引用文・入口の変化、auditのstale、追従の依頼）を記載。"
+      "summary": "プロジェクト独立のagent workflow。作成・保守・実行の責務と出典・実証・権限を規定する。 単独導入時はpinしたcommitのuvxでCLI、GitHubでdocsを読む。 対象の`## hirastack`節（setup-hirastackが記録）を読む。 review_hintsは見直しの材料で、文を要件と照らしてから範囲やhashを写す。 descriptionに起動条件（設計書・引用文・入口の変化、auditのstale、追従の依頼）を記載。"
     },
     {
       "path": "skills/verify-design/SKILL.md",
@@ -317,7 +317,9 @@
         "tests.test_harness.HarnessTests.test_citation_hash_uses_original_crlf_bytes",
         "tests.test_harness.HarnessTests.test_contract_inside_docs_can_be_current",
         "tests.test_harness.HarnessTests.test_contract_listing_itself_is_refused",
-        "tests.test_harness.HarnessTests.test_generic_cli_create_audit_plan_execute_and_detect_drift"
+        "tests.test_harness.HarnessTests.test_generic_cli_create_audit_plan_execute_and_detect_drift",
+        "tests.test_harness.HarnessTests.test_review_hints_find_moved_text_and_never_write",
+        "tests.test_harness.HarnessTests.test_review_hints_show_changed_text_and_missing_files"
       ],
       "cwd": ".",
       "timeout_seconds": 120,
