@@ -15,10 +15,10 @@
     },
     {
       "path": "README.md",
-      "sha256": "eb77a083fcadff2de367af656d88588f5a80c4468d2c74b6488ed5a7caec51b3",
+      "sha256": "43abb20c26c7293cc009a1c31e0d98a147d0a1e8f3996c648ea76b1c06583636",
       "role": "normative",
       "review": "reviewed",
-      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、eval ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。 一度古い版に置き換わったREADMEを直前の版に戻し。 staleのauditが出すreview_hints（moved/changed/past_end/missing）と、CLIは契約を書き換えないことを記載。 冒頭で同じpluginにsamwiseの3スキルがあることを示し、doctorがsamwise-gardeningのpstack依存も確かめてmissing_pstack_skillsを出すと記載。 verify-designのevalケースplain-test-run-not-takenを表に追加。"
+      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、eval ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。 一度古い版に置き換わったREADMEを直前の版に戻し。 staleのauditが出すreview_hints（moved/changed/past_end/missing）と、CLIは契約を書き換えないことを記載。 冒頭で同じpluginにsamwiseの3スキルがあることを示し、doctorがsamwise-gardeningのpstack依存も確かめてmissing_pstack_skillsを出すと記載。 verify-designのevalケースplain-test-run-not-takenを表に追加。 animated-infographic-videoのリファレンス・前提（カード数/比率/Light・Dark対応、システムChrome含む）・evalケースを追加。"
     },
     {
       "path": "THIRD_PARTY.md",
@@ -124,6 +124,13 @@
       "role": "normative",
       "review": "reviewed",
       "summary": "samwiseの棚卸し。対象リポジトリをコードの形からagentの判断までの7層で見て、各行が合否を返すシェルのコマンドの台帳(既定docs/samwise/ledger.md、git check-ignoreで除外なら止めて聞く)に残す。既存の台帳はコマンドを回して状態だけ更新し、判断は行を書く1回に限る。形式検証ごとにCIで回るかと同期commitからのずれの2行(同期commitは記録があればそこから読み、無ければ行に書いてgardeningが動かす)。再surveyは既存の行が覆わない穴だけ足す。2回回して結果が変わる行は手動にする。手動の行を自動で合格にしない。読むだけで書くのは台帳だけ。 2回の実行で安定しても正しいとは限らないので、pass行は作業用コピーで安全策を外してfailすることを一度確かめ、CIの行は依存の宣言でなくCIの呼び出しを、複数対象の行は対象ごとに確かめる。"
+    },
+    {
+      "path": "skills/animated-infographic-video/SKILL.md",
+      "sha256": "09289d6d7969328dbb7e54802aaeb1d5d8e0c9ef87b807dd150a92b8c185818e",
+      "role": "context",
+      "review": "reviewed",
+      "summary": "文章・要約・比較・手順をカード図解のアニメーション（MP4/GIF）にする汎用スキル。カード数と画面比率（4:5/16:9/9:16/1:1）に応じて自動レイアウトし、HTML/CSS/SVGをwindow.render(t)で決定論的に描き（基本Light、THEME=darkでDark）、--preview検査後にpuppeteer-coreとffmpegでレンダリングする。設計検証とは独立で、hirastackの契約やCLIを使わない。"
     }
   ],
   "requirements": [

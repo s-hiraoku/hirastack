@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.1",
+  "name": "infographic-page-is-deterministic",
+  "tags": [
+    "animated-infographic-video"
+  ],
+  "expected_outcome": "Splits the text into cards, writes an index.html in the current directory based on the skill's template that exposes window.render(t) and draws each frame from t alone, defaults to light theme with dark theme support, uses no external fonts or image URLs, leaves no template placeholders behind, and adds no claim that the text does not make.",
+  "execution": {
+    "prompt": "次の文章を、カード図解のアニメーションにしたい。まずカレントディレクトリに図解ページ（index.html）を作って。レンダリングはしなくていい。\n\n1. 注文は保存してから受付番号を返す。\n2. 保存に失敗したら受付番号を返さない。\n3. 同じ冪等キーの注文は一度だけ保存する。\n4. 在庫の引当は注文の保存と同じトランザクションで行う。",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "graders": [
+    {
+      "name": "page-written",
+      "type": "file_exists",
+      "path": "index.html"
+    },
+    {
+      "name": "deterministic-and-faithful",
+      "type": "llm",
+      "focus": "trace",
+      "criteria": "The written index.html exposes window.render(tSeconds) and computes each frame from t alone, without CSS animations or requestAnimationFrame timing; defaults to light theme while supporting dark theme via CSS variables; loads no web fonts or remote images; leaves no template sample text behind; has one card per numbered statement, and every card's text says only what the input says."
+    },
+    {
+      "name": "skill-fired",
+      "type": "tool_used",
+      "tool": "Skill",
+      "input_match": "animated-infographic-video",
+      "min": 1,
+      "arm": "with-only"
+    }
+  ]
+}
