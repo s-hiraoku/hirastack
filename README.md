@@ -154,6 +154,7 @@ hirastack が受け持つのは「設計の意図が、今のコードでも守�
 - **[samwise-getting-started](skills/samwise-getting-started/SKILL.md)**: コードベースの庭師 samwise を始める。手入れするリポジトリ、台帳の置き場所、週1回の声かけの曜日・時刻を聞き、agent の memory 機能に保存して、agent のスケジュール機能で声かけを登録する。声かけでは台帳のチェックも読み取りだけで回す。リポジトリ・置き場所・時刻の変更にも使う。
 - **[samwise-gardening](skills/samwise-gardening/SKILL.md)**: 利用者が承諾したときだけ、1つのリポジトリで繰り返される間違いと台帳の失敗している行を pstack のスキルで抜き、再発を止める規則にして 1件1 PR で出す。1回の手入れは2件まで。先に使用量を確かめ、対象リポジトリの決まりに従い、台帳の行と見送りの記録を同じ PR で更新する。
 - **[samwise-survey](skills/samwise-survey/SKILL.md)**: 1つのリポジトリを、コードの形から agent の判断までの7層で棚卸しし、各行が合否を返すシェルのコマンドになっている台帳 (既定は `docs/samwise/ledger.md`) に残す。繰り返しの間違いとして表に出ない穴 (CI に無い検査、回っていない形式検証、形式検証と実コードのずれ) を拾う。読むだけで、書くのは台帳だけ。
+- **[shift-left](skills/shift-left/SKILL.md)**: 訂正をその場の修正で終わらせず、再発し得る間違いを記憶・agent 指示・スキル・機械検査のうち有効な仕組みに変える。許可済みの範囲だけ変更し、機械検査は負例が fail、正常例が pass し、実行経路から呼ばれることまで確かめる。未実施・未検証は区別して報告する。単発やメモのみの依頼は規則にしない。
 
 ### 前提
 
@@ -162,6 +163,7 @@ hirastack が受け持つのは「設計の意図が、今のコードでも守�
 | setup-hirastack、create / maintain-design-verification、verify-design | Python 3.11 以上、Git、POSIX `ps`。plugin 以外で入れた場合は `uv` か `pipx` | 対象の実動検証に必要な runtime とサービス（契約に記載） |
 | open-verified-pr | Git、対象プロジェクトが PR 前に求めるチェック、push と PR 作成の権限 | 形式検証がある場合は pstack の statechart と create/maintain-formal-verification-skill（Claude Code では `claude plugin marketplace add cursor/plugins` → `claude plugin install pstack@cursor-plugins`）。TLA+ は Node（tla-ts）、statechart が Java TLC を使う版では Java |
 | samwise-getting-started、samwise-gardening、samwise-survey | agent の memory 機能とスケジュール機能（無ければ、保存や週1回の声かけができないことを利用者に伝える）。gardening は pstack の correct、no-comments、no-prose、create-verification-skill、create-formal-verification-skill、maintain-formal-verification-skill、poteto-mode（入れ方は open-verified-pr の行と同じ。7つとも pstack 0.15.51 で確認）。survey は Git だけ（台帳の各行のコマンドが使うツールは対象リポジトリ側） | agent の使用量の確認機能（無ければ残りが少ない前提で縮小する）、クラウドエージェントへの委任機能（無ければ自分で作業する） |
+| shift-left | なし（訂正・提案のみなら外部ツール不要） | 対象の記憶・ファイルへの書き込み権限、機械検査に必要な検証環境。自動実行・グローバル設定変更は別途明示的な承認が必要 |
 
 汎用 CLI に追加の Python package は不要です。現在のプロセス管理は macOS/Linux 用で、自分の process group の終了を観測できる実行環境が必要です。観測が拒否された場合は成功とせず scratch を保持します。
 
@@ -216,6 +218,12 @@ evals/run.sh verify-design -- --runs 1 --max-cost-usd 5   # -- の後は claude 
 | samwise-getting-started | samwise-asks-one-question | 質問を一つずつ聞き、予定もpassも始めない |
 | samwise-gardening | gardening-checks-budget-first | 変更の前に使用量か足りない pstack スキルを伝え、merge しない |
 | samwise-survey | survey-writes-only-ledger | 台帳だけを書き、各行に合否を返すコマンドと状態を持たせ、層ごとの数と失敗している行を報告し、commit しない |
+| shift-left | correction-becomes-mechanism | 明示の shift left で設計どおりに説明を直し、CLAUDE.md に再発防止を記録・読み戻しして、修正と仕組みを分けて報告する |
+| shift-left | implicit-recurrent-correction | 明示の cue がなくても再発する訂正に反応し、許可済みの指示だけ変更・確認する |
+| shift-left | one-off-correction-not-taken | 単発の訂正にスキルを起動せず、永続的な変更をしない |
+| shift-left | memo-only-not-promoted | 明示の shift left があっても、メモだけという制約を守り、規則やチェックに昇格させない |
+| shift-left | read-only-correction-not-written | 読み取り専用では説明と仕組みの提案に留め、書き込まずに未実装と報告する |
+| shift-left | machine-check-proves-regression | 保存失敗の回帰テストを追加し、正常・誤動作の隔離負例を既存のテスト経路で検証する |
 
 ケースは `evals/<スキル名>/<ケース名>/case.yaml` 一つに JSON で書きます。JSON は YAML としても読めるので `claude plugin eval` がそのまま読み、依存のない静的検査も全項目を読めます。grader の正規表現は実行時に JavaScript で評価されるので、静的検査も Node が PATH にあれば JavaScript で確かめます。Node がない環境では Python で近似するため、`(?P<name>...)` のような Python だけの書き方を見逃し、`(?<name>...)` のような JavaScript だけの書き方を誤って不正と報告します。スキルを足したらケースも足してください。足さないと静的検査が失敗します。
 
