@@ -155,6 +155,7 @@ hirastack が受け持つのは「設計の意図が、今のコードでも守�
 - **[animated-infographic-video](skills/animated-infographic-video/SKILL.md)**: 文章・要約・比較・手順をカード図解のアニメーション（MP4 と GIF）にする。カード数・画面比率（4:5 / 16:9 / 9:16 / 1:1）・Light/Dark テーマに対応し、HTML/CSS/SVG を決定論的にレンダリングするので文字が崩れない。設計検証とは独立したスキル。
 - **[character-mv-video](skills/character-mv-video/SKILL.md)**: キャラクターや被写体のリファレンス画像を基準に、外見の一貫性を保ったマルチカット AI 動画（MV・ショート動画等）の設計・プロンプト作成・生成を行う。設計検証とは独立したスキル。
 - **[ai-video-frame-fix](skills/ai-video-frame-fix/SKILL.md)**: 生成済み AI 動画の局所的な破綻フレーム（顔・手指・衣装・ロゴ・文字等）だけを、複数コマをグリッドにまとめて画像生成で描き直し、元の動画へ差し戻す仕上げスキル。設計検証とは独立したスキル。
+- **[shift-left](skills/shift-left/SKILL.md)**: 訂正をその場の修正で終わらせず、再発し得る間違いを記憶・agent 指示・スキル・機械検査のうち有効な仕組みに変える。許可済みの範囲だけ変更し、機械検査は負例が fail、正常例が pass し、実行経路から呼ばれることまで確かめる。未実施・未検証は区別して報告する。単発やメモのみの依頼は規則にしない。
 
 ### 前提
 
@@ -166,6 +167,7 @@ hirastack が受け持つのは「設計の意図が、今のコードでも守�
 | animated-infographic-video | Node.js、`puppeteer-core`（作業ディレクトリに入れる）、Chromium（`CHROME_PATH`、なければ Playwright キャッシュまたはシステム導入の Chrome/Chromium）、ffmpeg | なし |
 | character-mv-video | なし（プロンプト設計のみなら外部ツール不要） | 画像生成・動画生成ツール（R2V/I2V）、フレーム検証用の ffmpeg |
 | ai-video-frame-fix | Python 3.11 以上、Pillow、`ffmpeg` / `ffprobe` | 画像生成・編集ツール（無ければグリッド画像を書き出して利用者側で描き直す半自動フロー） |
+| shift-left | なし（訂正・提案のみなら外部ツール不要） | 対象の記憶・ファイルへの書き込み権限、機械検査に必要な検証環境。自動実行・グローバル設定変更は別途明示的な承認が必要 |
 
 汎用 CLI に追加の Python package は不要です。現在のプロセス管理は macOS/Linux 用で、自分の process group の終了を観測できる実行環境が必要です。観測が拒否された場合は成功とせず scratch を保持します。
 
@@ -223,6 +225,12 @@ evals/run.sh verify-design -- --runs 1 --max-cost-usd 5   # -- の後は claude 
 | animated-infographic-video | infographic-page-is-deterministic | 短い文章から図解ページを書き、`window.render(t)` で時刻ごとに決定論的に描き、外部リソースに依存せず、入力にない主張を足さない |
 | character-mv-video | multicut-prompt-preserves-subject | 指定した尺・比率・テーマ・音声に合わせて、主人公の特徴とモブ分離・秒数付きカット割りを含む貼り付け可能なプロンプトを書き、プレースホルダを残さない |
 | ai-video-frame-fix | analyze-before-generating | いきなり全編を再生成せず、STEP 1 の解析とブラー区別・正常フレームのリファレンス利用・1 枚部分テスト・fps と音声維持を含む 3 段階計画を書く |
+| shift-left | correction-becomes-mechanism | 明示の shift left で設計どおりに説明を直し、CLAUDE.md に再発防止を記録・読み戻しして、修正と仕組みを分けて報告する |
+| shift-left | implicit-recurrent-correction | 明示の cue がなくても再発する訂正に反応し、許可済みの指示だけ変更・確認する |
+| shift-left | one-off-correction-not-taken | 単発の訂正にスキルを起動せず、永続的な変更をしない |
+| shift-left | memo-only-not-promoted | 明示の shift left があっても、メモだけという制約を守り、規則やチェックに昇格させない |
+| shift-left | read-only-correction-not-written | 読み取り専用では説明と仕組みの提案に留め、書き込まずに未実装と報告する |
+| shift-left | machine-check-proves-regression | 保存失敗の回帰テストを追加し、正常・誤動作の隔離負例を既存のテスト経路で検証する |
 
 ケースは `evals/<スキル名>/<ケース名>/case.yaml` 一つに JSON で書きます。JSON は YAML としても読めるので `claude plugin eval` がそのまま読み、依存のない静的検査も全項目を読めます。grader の正規表現は実行時に JavaScript で評価されるので、静的検査も Node が PATH にあれば JavaScript で確かめます。Node がない環境では Python で近似するため、`(?P<name>...)` のような Python だけの書き方を見逃し、`(?<name>...)` のような JavaScript だけの書き方を誤って不正と報告します。スキルを足したらケースも足してください。足さないと静的検査が失敗します。
 

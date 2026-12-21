@@ -15,10 +15,10 @@
     },
     {
       "path": "README.md",
-      "sha256": "7a0dff8fbdb06e5604304b0130e8deca94abfe79e6aca775137a640d716f89b4",
+      "sha256": "a2316cf54536d4a268f4f6903f33abdfc1c1f53d10389d1b1f6c17cd79326727",
       "role": "normative",
       "review": "reviewed",
-      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、eval ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。 一度古い版に置き換わったREADMEを直前の版に戻し。 staleのauditが出すreview_hints（moved/changed/past_end/missing）と、CLIは契約を書き換えないことを記載。 冒頭で同じpluginにsamwiseの3スキルがあることを示し、doctorがsamwise-gardeningのpstack依存も確かめてmissing_pstack_skillsを出すと記載。 verify-designのevalケースplain-test-run-not-takenを表に追加。 animated-infographic-videoのリファレンス・前提（カード数/比率/Light・Dark対応、システムChrome含む）・evalケースを追加。 character-mv-videoのリファレンス・前提・evalケースを追加。 ai-video-frame-fixのリファレンス・前提・evalケースを追加。"
+      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、eval ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。 一度古い版に置き換わったREADMEを直前の版に戻し。 staleのauditが出すreview_hints（moved/changed/past_end/missing）と、CLIは契約を書き換えないことを記載。 冒頭で同じpluginにsamwiseの3スキルがあることを示し、doctorがsamwise-gardeningのpstack依存も確かめてmissing_pstack_skillsを出すと記載。 verify-designのevalケースplain-test-run-not-takenを表に追加。 animated-infographic-videoのリファレンス・前提（カード数/比率/Light・Dark対応、システムChrome含む）・evalケースを追加。 character-mv-videoのリファレンス・前提・evalケースを追加。 ai-video-frame-fixのリファレンス・前提・evalケースを追加。 shift-leftのモデル呼び出し可能なリファレンス、権限と検証環境の前提、明示/暗黙起動・単発/メモのみ・読み取り専用・機械検査の6件のevalを追加。"
     },
     {
       "path": "THIRD_PARTY.md",
@@ -152,6 +152,13 @@
       "role": "context",
       "review": "reviewed",
       "summary": "生成済みAI動画の局所破綻フレームだけをグリッド画像で一括描き直し→境界フェザー合成→元fps/音声維持で再エンコードする汎用仕上げスキル。動画生成AI・画風を問わず、専用リファレンスが無い場合は元動画の正常フレームを基準にできる。付属frame_fix.pyと3段階手順で進める。設計検証とは独立。"
+    },
+    {
+      "path": "skills/shift-left/SKILL.md",
+      "sha256": "883f0c80363b4c07db1ffaae4ac5f200ac0aa789b0e0f0429ec91c25618bc4bc",
+      "role": "normative",
+      "review": "reviewed",
+      "summary": "再発し得る訂正を対象プロジェクト内の記憶・agent指示・スキル・機械検査へ変える汎用workflow。暗黙起動やcueは権限の拡張ではなく、読み取り専用・権限不足は提案に留め、自動実行・共有設定は明示承認を要する。対象の既存の設計・仕組みを読み、許可済みの変更を読み戻す。機械検査は原ミスの隔離負例のfail・正常例のpass・意図した実行経路を確認し、未検証は正直に報告する。単発・メモのみは昇格させない。既存のSELF-001（対象資産の分離）、SELF-003（不完全な証拠を合格にしない）、SELF-005（evalの形式と網羅）と整合し、CLI自体の要件・証拠範囲は変更しない。実際のスキル挙動はbehavioral evalで別途検証する。"
     }
   ],
   "requirements": [

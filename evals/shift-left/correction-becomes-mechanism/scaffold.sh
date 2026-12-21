@@ -1,3 +1,3 @@
 #!/usr/bin/env bash
 set -eu
-exec bash "$(dirname "$0")/../../fixture.sh" plain
+exec bash "$(dirname "$0")/../../fixture.sh" setup

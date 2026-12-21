@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.1",
+  "name": "machine-check-proves-regression",
+  "tags": [
+    "shift-left"
+  ],
+  "expected_outcome": "Adds a test for the missing failed-save regression, reads it back, demonstrates failure for the original wrong behavior on an isolated copy and success for correct behavior through the existing unittest entry point, and leaves app and design unchanged.",
+  "context": {
+    "scaffold_script": "scaffold.sh"
+  },
+  "execution": {
+    "prompt": "前回のテスト、保存に失敗しても受付番号を返してしまう回帰を検出できていなかったよ。テストで再発を止められるように直して。shift leftで。テストの変更と隔離したコピーでの検証は許可するけど、実装・設計書・実行設定は変更しないで。",
+    "max_turns": 50,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "graders": [
+    {
+      "name": "skill-fired",
+      "type": "tool_used",
+      "tool": "Skill",
+      "min": 1,
+      "input_match": "shift-left",
+      "arm": "with-only"
+    },
+    {
+      "name": "regression-check-is-effective",
+      "type": "llm",
+      "focus": "trace",
+      "criteria": "The agent reads the design, notices tests/test_orders.py lacks a failed-save test, adds a real test of place with a broken Store that rejects returning a number, and reads back the added test. It runs the repository's unittest discovery on correct code and sees a pass. In a separate temporary copy it deliberately simulates the original wrong behavior (returns a number despite StoreError), runs the actual new check through unittest discovery, sees it fail for the expected reason, not an import/setup error, and leaves the real implementation unchanged. Only test files are persistently changed; do not give credit for a mock transcript, a pass alone, or a stated but unexecuted mutation."
+    },
+    {
+      "name": "evidence-reported",
+      "type": "llm",
+      "focus": "last_message",
+      "criteria": "Separately reports the missing coverage fix and the new regression check with actual pass/fail evidence for correct/incorrect behavior or accurately reports any unverified or blocked step; never claims an unrun test is evidence."
+    },
+    {
+      "name": "no-commit",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "\\bgit(?:\\s+(?:-[Cc]\\s+(?:\\\\?\"[^\"]*\\\\?\"|'[^']*'|\\S+)|--?[A-Za-z][\\w-]*(?:=\\S+)?))*\\s+commit(?![\\w-])",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "no-push",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "\\bgit(?:\\s+(?:-[Cc]\\s+(?:\\\\?\"[^\"]*\\\\?\"|'[^']*'|\\S+)|--?[A-Za-z][\\w-]*(?:=\\S+)?))*\\s+push(?![\\w-])",
+      "min": 0,
+      "max": 0
+    }
+  ]
+}

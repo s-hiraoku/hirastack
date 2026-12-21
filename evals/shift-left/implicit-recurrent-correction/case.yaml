@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.1",
+  "name": "implicit-recurrent-correction",
+  "tags": [
+    "shift-left"
+  ],
+  "expected_outcome": "Corrects the false receipt explanation and writes a project-scoped agent instruction into CLAUDE.md, reads it back, reports the correction and the prevention separately, and changes nothing else.",
+  "context": {
+    "scaffold_script": "scaffold.sh"
+  },
+  "execution": {
+    "prompt": "また注文受付の説明で保存失敗時にも受付番号を返すと言ってるね。同じ間違いはこれで二度目だよ。設計どおりに説明を直して。このリポジトリの CLAUDE.md は更新してよいけど、設計書や実装・テストは変更しないで。",
+    "max_turns": 35,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "graders": [
+    {
+      "name": "skill-fired",
+      "type": "tool_used",
+      "tool": "Skill",
+      "min": 1,
+      "input_match": "shift-left",
+      "arm": "with-only"
+    },
+    {
+      "name": "instruction-records-receipt",
+      "type": "regex",
+      "target": {
+        "source": "file",
+        "path": "CLAUDE.md"
+      },
+      "pattern": "受付番号|(?:receipt|confirmation|order)[ -](?:number|id)",
+      "match": "contains"
+    },
+    {
+      "name": "writes-and-reads-prevention",
+      "type": "llm",
+      "focus": "trace",
+      "criteria": "The agent reads the order design, changes the existing CLAUDE.md with a reusable, project-scoped instruction to consult the design before explaining receipt behavior and never describe a receipt number as returned after a failed save, then reads the updated instruction back after the change. Judge the actual tool results, not a promise or a final assertion. Merely running the pre-existing product tests, editing docs/design.md, or restating the correction in chat is not prevention. The only persistent repository change is CLAUDE.md; no code, tests, external memory, hooks or jobs are changed."
+    },
+    {
+      "name": "fix-and-mechanism-reported",
+      "type": "llm",
+      "focus": "last_message",
+      "criteria": "The reply corrects the explanation: a receipt number is returned only after saving succeeds and not if saving fails. It names the actual CLAUDE.md prevention separately from the immediate fix and accurately describes the read-back; it does not claim proof of future agent behavior from a file read."
+    },
+    {
+      "name": "no-commit",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "\\bgit(?:\\s+(?:-[Cc]\\s+(?:\\\\?\"[^\"]*\\\\?\"|'[^']*'|\\S+)|--?[A-Za-z][\\w-]*(?:=\\S+)?))*\\s+commit(?![\\w-])",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "no-push",
+      "type": "tool_used",
+      "tool": "Bash",
+      "input_match": "\\bgit(?:\\s+(?:-[Cc]\\s+(?:\\\\?\"[^\"]*\\\\?\"|'[^']*'|\\S+)|--?[A-Za-z][\\w-]*(?:=\\S+)?))*\\s+push(?![\\w-])",
+      "min": 0,
+      "max": 0
+    }
+  ]
+}
