@@ -141,17 +141,17 @@
     },
     {
       "path": "skills/animated-infographic-video/README.md",
-      "sha256": "9e7146d6298e732199ef5bdf5856a7f4f01348a2391de1b76f41c4bb20e994e5",
+      "sha256": "69fb769c9f97d0c3423f6ead13df16b6adf99afe58e58273b686be17dc01e28e",
       "role": "context",
       "review": "reviewed",
-      "summary": "animated-infographic-videoスキルの使い方README（PR #21由来）。"
+      "summary": "animated-infographic-videoスキルの使い方README（PR #21由来）。 標準を30fpsにし、render.mjsを作業ディレクトリのscripts/へコピーしてからpuppeteer-coreを入れる手順に直した。"
     },
     {
       "path": "skills/animated-infographic-video/SKILL.md",
-      "sha256": "f76cdfd0a55cb89bdae7ad2095543a10db2a480140ae63a92a9ef242e81b1d21",
+      "sha256": "4e7e9ac21ce9c26d061ee34b5d981be7fdb53592eed0d18b4267ac1e41b41e50",
       "role": "context",
       "review": "reviewed",
-      "summary": "文章・話題リストをカード図解アニメーション（MP4/GIF、1080×1350、12秒、30fps）に変換する手順。内容ごとにカード形式を変え、滑らかな遷移を入れ、太字を多用せず要素を被らせない。中間フレームの目視確認、フレーム置き場の初期化、ffprobeでの尺確認、再送時の版数付けを必須とする。既存の図解投稿の形式を模倣しない。"
+      "summary": "文章・話題リストをカード図解アニメーション（MP4/GIF、1080×1350、12秒、30fps）に変換する手順。内容ごとにカード形式を変え、滑らかな遷移を入れ、太字を多用せず要素を被らせない。中間フレームの目視確認、フレーム置き場の初期化、ffprobeでの尺確認、再送時の版数付けを必須とする。既存の図解投稿の形式を模倣しない。 作業ディレクトリに index.html・scripts/render.mjs・node_modules を並べてレンダリングし、WIDTH/HEIGHTはビューポートだけを変えページを縮小しないことを記載。"
     },
     {
       "path": "skills/character-mv-video/SKILL.md",

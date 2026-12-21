@@ -76,11 +76,15 @@ window.render=function(t){
   card.style.opacity=en.toFixed(3);
   card.style.transform=`translateY(${((1-en)*26).toFixed(2)}px)`;
   const phase=((t/2.8)+(i*0.31))%1;
+  // non-cyclic states ease back to their start before the phase wraps to 0
+  const ret=1-smooth(0.86,0.99,phase);
+  // the badge fades out before the wrap and back in after it, so its text never swaps at full opacity
+  const wrap=smooth(0,0.04,phase)*(1-smooth(0.95,1,phase));
   const badge=card.querySelector('.badge');
   const second=phase>0.55;
   badge.textContent=second?c.bb:c.ba;
   const fade=1-Math.exp(-Math.pow((phase-0.55)/0.05,2));
-  badge.style.opacity=(0.2+0.8*fade).toFixed(3);
+  badge.style.opacity=((0.2+0.8*fade)*wrap).toFixed(3);
   badge.className='badge '+(second?'ok':'');
   if(c.type==='flow'||c.type==='cycle') badge.style.transform=`translate(-50%,-50%) translateY(${((1-fade)*5).toFixed(2)}px)`;
   else if(c.type==='morph'||c.type==='balance') badge.style.transform=`translateX(-50%) translateY(${((1-fade)*5).toFixed(2)}px)`;
@@ -93,7 +97,7 @@ window.render=function(t){
     badge.style.left='50%';badge.style.top='14px';badge.style.transform=`translateX(-50%) translateY(${((1-fade)*5).toFixed(2)}px)`;
   }else if(c.type==='count'){
     const n=card.querySelector('.n');
-    const v=Math.round(c.n*ease(Math.min(1,phase*1.4)));
+    const v=Math.round(c.n*ease(Math.min(1,phase*1.4))*ret);
     n.textContent=v.toLocaleString();
     n.style.transform=`scale(${1+0.05*Math.sin(phase*Math.PI*2)})`;
   }else if(c.type==='flow'){
@@ -106,13 +110,13 @@ window.render=function(t){
     line.style.top=(40+ping*64)+'px';
   }else if(c.type==='morph'){
     const A=card.querySelector('.morphA'),B=card.querySelector('.morphB');
-    const m=smooth(0.35,0.65,phase);
+    const m=smooth(0.35,0.6,phase)*ret;
     A.style.opacity=(1-m).toFixed(3); B.style.opacity=m.toFixed(3);
     A.style.transform=`translateX(-50%) translateY(${(-m*10).toFixed(2)}px) scale(${(1-m*0.06).toFixed(3)})`;
     B.style.transform=`translateX(-50%) translateY(${((1-m)*10).toFixed(2)}px) scale(${(0.94+m*0.06).toFixed(3)})`;
   }else if(c.type==='stack'){
     card.querySelectorAll('.lines div').forEach((r,k)=>{
-      const on=smooth(k/9,k/9+0.18,phase);
+      const on=smooth(k/9*0.75,k/9*0.75+0.15,phase)*ret;
       r.style.opacity=(0.15+0.85*on).toFixed(3);
       r.style.transform=`translateX(${((1-on)*-14).toFixed(2)}px)`;
     });

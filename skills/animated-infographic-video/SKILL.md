@@ -27,7 +27,7 @@ description: 文章や話題のリストを入力に、カードグリッド形�
      バッジの前後2状態（例:「まだ？」→「決済完了」）、キャプション2行（要点。強調は赤）。
    - 事実関係は入力文章に忠実に。入力にない数字や主張を足さない。
 2. **図解ページを書く**
-   - `assets/template.html` をコピーして、タイトル・カード配列・フッター（凡例と署名）を差し替える。
+   - 作業ディレクトリに `assets/template.html` を `index.html` としてコピーし、タイトル・カード配列・フッター（凡例と署名）を差し替える。
    - ページは `window.render(tSeconds)` を公開し、時刻 t の状態を決定論的に描くこと。
      CSSアニメーションや `requestAnimationFrame` の実時間に依存しない（フレームごとに再現できることが必須）。
    - 標準の動き: 点が上ボックスから下ボックスへ破線を流れ、途中でバッジが切り替わり、
@@ -38,10 +38,14 @@ description: 文章や話題のリストを入力に、カードグリッド形�
      バッジ切替にはフェード、拡大には smoothstep を使う。状態がパッと切り替わる離散的な動きにしない。
    - フォントは Noto Sans CJK JP。外部リソース（Webフォント・画像URL）に依存しない。
 3. **レンダリングする**
-   - 前提: Node.js、`puppeteer-core`（作業ディレクトリで `npm install puppeteer-core`）、
-     Chromium（`CHROME_PATH` 環境変数、なければ `~/.cache/ms-playwright` のキャッシュを自動検出）、ffmpeg。
-   - `node scripts/render.mjs index.html <出力プレフィックス> 12 30`
-   - スクリプトはフレームPNGを撮ってMP4とGIFを書き出す。サイズ変更は `WIDTH`/`HEIGHT` 環境変数。
+   - 前提: Node.js、Chromium（`CHROME_PATH` 環境変数、なければ `~/.cache/ms-playwright` のキャッシュを自動検出）、ffmpeg。
+   - 作業ディレクトリに `scripts/render.mjs` をコピーしてから、同じ作業ディレクトリで `npm install puppeteer-core` を実行する。
+     render.mjs は自分の置き場所から `puppeteer-core` を探すので、スキルのフォルダにある render.mjs を直接実行すると見つからない。
+     作業ディレクトリは `index.html`、`scripts/render.mjs`、`node_modules/` が並ぶ形になる。
+   - 作業ディレクトリで `node scripts/render.mjs index.html <出力プレフィックス> 12 30`
+   - スクリプトはフレームPNGを撮ってMP4とGIFを書き出す。
+   - `WIDTH`/`HEIGHT` 環境変数はビューポートの大きさだけを変え、ページを縮小しない。テンプレートは 1080×1350 の固定ピクセルで組んであるので、
+     小さくすると図解が切れる。別のサイズにするときは、テンプレートの `body` の幅・高さとカードや文字の寸法も同じ比率で直してから指定する。
 4. **検証する（必須）**
    - 完成MP4から中盤のフレームを1枚抜いて目視確認する:
      `ffmpeg -ss 3 -i out.mp4 -frames:v 1 frame.jpg`

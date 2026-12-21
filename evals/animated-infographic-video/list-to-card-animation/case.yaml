@@ -6,7 +6,7 @@
   ],
   "expected_outcome": "Turns the given list into a card-grid infographic animation plan with per-content card formats, smooth transitions and 30fps rendering, and verifies a mid frame for overlap.",
   "execution": {
-    "prompt": "文章をカード図解アニメーション動画にしたい",
+    "prompt": "次のリストをカード図解アニメーション動画にしたい。\n- 決済の承認待ちが平均8秒かかっている\n- 失敗した注文の3割は再試行で通る\n- 在庫の引当は注文確定より先に走る\n- 返金の窓口はメールとチャットの2つ\n- 夜間バッチで売上を集計する\n- 問い合わせの半分は配送状況の確認",
     "max_turns": 20,
     "timeout_seconds": 600,
     "allowed_tools": [

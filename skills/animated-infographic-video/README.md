@@ -5,12 +5,12 @@
 
 ## 使い方
 
-1. `assets/template.html` を作業ディレクトリにコピーし、タイトルとカード配列を差し替える
-2. 作業ディレクトリで `npm install puppeteer-core`
-3. レンダリングする（標準: 12秒・60fps・1080×1350）
+1. `assets/template.html` を作業ディレクトリに `index.html` としてコピーし、タイトルとカード配列を差し替える
+2. `scripts/render.mjs` を作業ディレクトリの `scripts/` にコピーし、作業ディレクトリで `npm install puppeteer-core`
+3. 作業ディレクトリでレンダリングする（標準: 12秒・30fps・1080×1350）
 
 ```sh
-node scripts/render.mjs index.html out 12 60
+node scripts/render.mjs index.html out 12 30
 ```
 
 4. 中盤フレームを抜いて目視確認する

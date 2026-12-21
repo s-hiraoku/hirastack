@@ -1,14 +1,17 @@
 #!/usr/bin/env node
 // Render a deterministic HTML animation to MP4 + GIF.
 // Usage: node render.mjs <index.html> <out-prefix> [seconds] [fps]
-// The page must expose window.render(tSeconds) and be sized 1080x1350
-// (override with WIDTH/HEIGHT env). Requires puppeteer-core and a
-// Chromium binary (CHROME_PATH env, else playwright cache lookup).
+// The page must expose window.render(tSeconds). WIDTH/HEIGHT env set the
+// viewport only (default 1080x1350); they do not scale the page, so a page
+// laid out for 1080x1350 is cropped at a smaller size. Requires puppeteer-core
+// installed next to this script and a Chromium binary (CHROME_PATH env, else
+// playwright cache lookup).
 import puppeteer from 'puppeteer-core';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, existsSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const [htmlArg, outPrefix, secArg = '12', fpsArg = '30'] = process.argv.slice(2);
 if (!htmlArg || !outPrefix) { console.error('usage: render.mjs <index.html> <out-prefix> [seconds] [fps]'); process.exit(1); }
@@ -33,7 +36,7 @@ mkdirSync(framesDir, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: findChrome(), args: ['--no-sandbox', '--disable-gpu', '--font-render-hinting=none'] });
 const page = await browser.newPage();
 await page.setViewport({ width, height, deviceScaleFactor: 1 });
-await page.goto('file://' + path.resolve(htmlArg), { waitUntil: 'networkidle0' });
+await page.goto(pathToFileURL(path.resolve(htmlArg)).href, { waitUntil: 'networkidle0' });
 const total = Math.round(seconds * fps);
 for (let f = 0; f < total; f++) {
   await page.evaluate(t => window.render(t), f / fps);
