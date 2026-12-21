@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from hirastack.cli import Invalid, audit, digest, document_paths, execute_check, run, validate
+from hirastack.cli import Invalid, audit, digest, document_paths, execute_check, review_hints, run, validate
 
 
 class HarnessTests(unittest.TestCase):
@@ -60,6 +60,26 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(report["overall"], "incomplete")
         self.assertFalse((self.base / "evidence/save.log").exists())
         self.assertTrue(any("citation" in f for f in report["drift"]))
+
+    def test_review_hints_find_moved_text_and_never_write(self):
+        (self.root / "DESIGN.md").write_text("# Purpose\nNew intro.\nPersist before ACK.\n")
+        before = json.dumps(self.spec, sort_keys=True)
+        hints = review_hints(self.spec, self.root)
+        self.assertEqual(json.dumps(self.spec, sort_keys=True), before)
+        self.assertEqual(hints[0], {"kind": "document", "path": "DESIGN.md", "recorded_sha256": self.spec["documents"][0]["sha256"], "current_sha256": digest((self.root / "DESIGN.md").read_bytes())})
+        self.assertEqual(hints[1]["status"], "moved")
+        self.assertEqual(hints[1]["same_text_at"], [{"start": 3, "end": 3}])
+
+    def test_review_hints_show_changed_text_and_missing_files(self):
+        (self.root / "DESIGN.md").write_text("# Purpose\nACK before persist.\n")
+        changed = review_hints(self.spec, self.root)[1]
+        self.assertEqual((changed["status"], changed["text_now_at_recorded_lines"], changed["excerpt_sha256_now"]), ("changed", "ACK before persist.\n", digest(b"ACK before persist.\n")))
+        (self.root / "DESIGN.md").write_text("# Purpose\n")
+        self.assertEqual({k: v for k, v in review_hints(self.spec, self.root)[1].items() if k in {"status", "line_count", "excerpt_sha256_now"}}, {"status": "past_end", "line_count": 1})
+        (self.root / "DESIGN.md").unlink()
+        hints = review_hints(self.spec, self.root)
+        self.assertIsNone(hints[0]["current_sha256"])
+        self.assertEqual(hints[1]["status"], "missing")
 
     def test_untracked_new_document_is_not_silently_omitted(self):
         (self.root / "new.md").write_text("new design")
@@ -236,8 +256,12 @@ class HarnessTests(unittest.TestCase):
         executed = cli("run", "--target", str(self.root), "--spec", str(spec_path), "--out", str(self.base / "executed"), "--execute")
         self.assertEqual(executed.returncode, 0, executed.stderr)
         self.assertEqual(json.loads((self.base / "executed/report.json").read_text())["overall"], "pass")
+        self.assertNotIn("review_hints", json.loads(cli("audit", "--target", str(self.root), "--spec", str(spec_path)).stdout))
         (self.root / "DESIGN.md").write_text("Design changed\n")
-        self.assertEqual(cli("audit", "--target", str(self.root), "--spec", str(spec_path)).returncode, 2)
+        stale = cli("audit", "--target", str(self.root), "--spec", str(spec_path))
+        self.assertEqual(stale.returncode, 2)
+        self.assertEqual([h["kind"] for h in json.loads(stale.stdout)["review_hints"]], ["document", "citation"])
+        self.assertEqual(json.loads(spec_path.read_text()), self.spec)
 
     def test_contract_inside_docs_can_be_current(self):
         # setup-hirastack recommends docs/design-verification/, which document discovery sweeps.
@@ -451,10 +475,10 @@ class RepositoryLayoutTests(unittest.TestCase):
         selectors = [arg for check in spec["checks"] if check["id"] in used for arg in check.get("argv", []) if arg.startswith("tests.")]
         # Read test names from the source instead of importing: a broken test file then fails here with its own error.
         tests = {
-            f"tests.{path.stem}.{node.name}.{item.name}"
-            for path in (root / "tests").glob("test*.py")
+            "tests." + ".".join(path.relative_to(root / "tests").with_suffix("").parts) + f".{node.name}.{item.name}"
+            for path in (root / "tests").rglob("test*.py")
             for node in ast.parse(path.read_text(encoding="utf-8")).body if isinstance(node, ast.ClassDef)
-            for item in node.body if isinstance(item, ast.FunctionDef) and item.name.startswith("test")
+            for item in node.body if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name.startswith("test")
         }
         covered = lambda test, selector: test == selector or test.startswith(selector + ".")
         self.assertEqual([s for s in selectors if not any(covered(t, s) for t in tests)], [], "a self-contract check names a test that no longer exists; rename it in projects/hirastack/contract.json")
@@ -483,6 +507,23 @@ class DoctorAndPackagingTests(unittest.TestCase):
         self.assertTrue(skills["skill create-formal-verification-skill"]["ok"])
         self.assertFalse(skills["skill maintain-formal-verification-skill"]["ok"])
         self.assertTrue(all(not c["required"] for c in skills.values()))
+
+    def test_doctor_names_the_pstack_skills_samwise_gardening_lacks(self):
+        from hirastack.cli import SKILLS_NEEDED_BY, doctor
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            # claude.ai syncs organization plugins here; it is an install, not a marketplace clone.
+            synced = base / "home/.claude/plugins/synced/org_project/pstack/skills"
+            for name in SKILLS_NEEDED_BY["samwise-gardening"]:
+                if name != "no-prose":
+                    (synced / name).mkdir(parents=True)
+                    (synced / name / "SKILL.md").write_text(f"---\nname: {name}\n---\n")
+            result = doctor(None, base / "home")
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["missing_pstack_skills"], {"open-verified-pr": ["statechart"], "samwise-gardening": ["no-prose"]})
+        used_by = {c["name"]: c["used_by"] for c in result["checks"] if c["name"].startswith("skill ")}
+        self.assertEqual(used_by["skill no-prose"], "samwise-gardening")
+        self.assertEqual(used_by["skill maintain-formal-verification-skill"], "open-verified-pr, samwise-gardening")
 
     def test_doctor_fails_only_on_a_missing_required_tool(self):
         with tempfile.TemporaryDirectory() as temp:
