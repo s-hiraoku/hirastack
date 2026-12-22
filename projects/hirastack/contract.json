@@ -15,10 +15,10 @@
     },
     {
       "path": "README.md",
-      "sha256": "8706a3c74c3c9a102b4dc690ec753f3ef616bcd04069c5811af52149166b8a2b",
+      "sha256": "cc3a9606c0cc2f68c7d722d18019b3d7c2c15f3033ff48bac152d7847c42e82a",
       "role": "normative",
       "review": "reviewed",
-      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、eval ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。 一度古い版に置き換わったREADMEを直前の版に戻し。 staleのauditが出すreview_hints（moved/changed/past_end/missing）と、CLIは契約を書き換えないことを記載。 冒頭で同じpluginにsamwiseの3スキルがあることを示し、doctorがsamwise-gardeningのpstack依存も確かめてmissing_pstack_skillsを出すと記載。 verify-designのevalケースplain-test-run-not-takenを表に追加。 animated-infographic-videoのリファレンス・前提（カード数/比率/Light・Dark対応、システムChrome含む）・evalケースを追加。 character-mv-videoのリファレンス・前提・evalケースを追加。 ai-video-frame-fixのリファレンス・前提・evalケースを追加。 shift-leftのモデル呼び出し可能なリファレンス、権限と検証環境の前提、明示/暗黙起動・単発/メモのみ・読み取り専用・機械検査の6件のevalを追加。 動画の3スキル（animated-infographic-video・character-mv-video・ai-video-frame-fix）のリファレンス・前提・evalケースを外し、hirastack-creativeへ分けたことを冒頭に記載。"
+      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、eval ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。 一度古い版に置き換わったREADMEを直前の版に戻し。 staleのauditが出すreview_hints（moved/changed/past_end/missing）と、CLIは契約を書き換えないことを記載。 冒頭で同じpluginにsamwiseの3スキルがあることを示し、doctorがsamwise-gardeningのpstack依存も確かめてmissing_pstack_skillsを出すと記載。 verify-designのevalケースplain-test-run-not-takenを表に追加。 animated-infographic-videoのリファレンス・前提（カード数/比率/Light・Dark対応、システムChrome含む）・evalケースを追加。 character-mv-videoのリファレンス・前提・evalケースを追加。 ai-video-frame-fixのリファレンス・前提・evalケースを追加。 shift-leftのモデル呼び出し可能なリファレンス、権限と検証環境の前提、明示/暗黙起動・単発/メモのみ・読み取り専用・機械検査の6件のevalを追加。 動画の3スキル（animated-infographic-video・character-mv-video・ai-video-frame-fix）のリファレンス・前提・evalケースを外し、hirastack-creativeへ分けたことを冒頭に記載。 #26で動画の3スキル（animated-infographic-video・character-mv-video・ai-video-frame-fix）のリファレンスとevalケースを再び追加。"
     },
     {
       "path": "THIRD_PARTY.md",
@@ -131,6 +131,55 @@
       "role": "normative",
       "review": "reviewed",
       "summary": "再発し得る訂正を対象プロジェクト内の記憶・agent指示・スキル・機械検査へ変える汎用workflow。暗黙起動やcueは権限の拡張ではなく、読み取り専用・権限不足は提案に留め、自動実行・共有設定は明示承認を要する。対象の既存の設計・仕組みを読み、許可済みの変更を読み戻す。機械検査は原ミスの隔離負例のfail・正常例のpass・意図した実行経路を確認し、未検証は正直に報告する。単発・メモのみは昇格させない。既存のSELF-001（対象資産の分離）、SELF-003（不完全な証拠を合格にしない）、SELF-005（evalの形式と網羅）と整合し、CLI自体の要件・証拠範囲は変更しない。実際のスキル挙動はbehavioral evalで別途検証する。"
+    },
+    {
+      "path": "skills/ai-video-frame-fix/SKILL.md",
+      "sha256": "7966ab46433bc92d72c26f029e44727dc882e249c6dcfe7484381b0229a0c3e6",
+      "role": "context",
+      "review": "reviewed",
+      "summary": "生成済みAI動画の破綻フレームだけを、複数コマまとめて画像生成で描き直して差し戻す3段階手順（解析と特定→部分修正テスト→全編修正）。前提リファレンス3種類、グリッド分割の使い分け、修正素材の再利用、比較動画、修正しすぎない注意点を含む。出典はEris_Create_Labの記事。"
+    },
+    {
+      "path": "skills/animated-infographic-video/README.md",
+      "sha256": "69fb769c9f97d0c3423f6ead13df16b6adf99afe58e58273b686be17dc01e28e",
+      "role": "context",
+      "review": "reviewed",
+      "summary": "animated-infographic-videoスキルの使い方README（PR #21由来）。 標準を30fpsにし、render.mjsを作業ディレクトリのscripts/へコピーしてからpuppeteer-coreを入れる手順に直した。"
+    },
+    {
+      "path": "skills/animated-infographic-video/SKILL.md",
+      "sha256": "4e7e9ac21ce9c26d061ee34b5d981be7fdb53592eed0d18b4267ac1e41b41e50",
+      "role": "context",
+      "review": "reviewed",
+      "summary": "文章・話題リストをカード図解アニメーション（MP4/GIF、1080×1350、12秒、30fps）に変換する手順。内容ごとにカード形式を変え、滑らかな遷移を入れ、太字を多用せず要素を被らせない。中間フレームの目視確認、フレーム置き場の初期化、ffprobeでの尺確認、再送時の版数付けを必須とする。既存の図解投稿の形式を模倣しない。 作業ディレクトリに index.html・scripts/render.mjs・node_modules を並べてレンダリングし、WIDTH/HEIGHTはビューポートだけを変えページを縮小しないことを記載。"
+    },
+    {
+      "path": "skills/character-mv-video/SKILL.md",
+      "sha256": "e3ae69aca20db834054884382fd008421e16cd0fae2de4b1df2d02ec94b61480",
+      "role": "context",
+      "review": "reviewed",
+      "summary": "キャラクター画像をリファレンスに、テーマ別MVプロンプト（疑似R2V形式）で15秒・16:9のMV動画を生成する手順。全身＋顔リファレンス、3秒カット、特徴保持を最優先し、モブは主人公と明確に別デザイン、フレーム修正パスを経て確認して渡す。合否は依頼者が決める。"
+    },
+    {
+      "path": "skills/character-mv-video/assets/prompt-dual-gun-action.md",
+      "sha256": "2e7dcacd1ac328a7a5dedfe248e3004450698be7e949a665e8d5ab40e0c4a4fb",
+      "role": "context",
+      "review": "reviewed",
+      "summary": "2丁拳銃アクション（ガンカタ×ガンフー×バレットタイム）のプロンプトテンプレート（Eris_Create_Labの投稿が出典）。"
+    },
+    {
+      "path": "skills/character-mv-video/assets/prompt-maid-cafe.md",
+      "sha256": "d97201eb4d48be10b8100ed81e530940aa88918e340b887872c482ef4a5edf31",
+      "role": "context",
+      "review": "reviewed",
+      "summary": "メイド喫茶MVのプロンプトテンプレート（Eris_Create_Labの投稿が出典、12〜15秒の締めを補完）。"
+    },
+    {
+      "path": "skills/character-mv-video/assets/prompt-street-fashion-mv.md",
+      "sha256": "3974bfe06d94f634d83616a82d54fa4f4819513a1729ecb1f27a626d3a2e3353",
+      "role": "context",
+      "review": "reviewed",
+      "summary": "ストリートファッションフィルムMVのプロンプトテンプレート（Eris_Create_Labの投稿が出典）。"
     }
   ],
   "requirements": [

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Character MV video"
+  short_description: "Generate a 15-second character MV from reference images and a theme prompt"

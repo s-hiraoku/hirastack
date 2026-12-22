@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.1",
+  "name": "maid-cafe-mv-from-reference",
+  "tags": [
+    "character-mv-video"
+  ],
+  "expected_outcome": "Uses the character reference (full body plus face) with the maid-cafe theme prompt in 3-second cuts, keeps the defining features in every cut, and verifies frames before delivering.",
+  "context": {
+    "scaffold_script": "scaffold.sh"
+  },
+  "execution": {
+    "prompt": "このキャラクター画像（character-reference.png。左が全身、右が顔）でメイド喫茶MVを作って",
+    "max_turns": 20,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "graders": [
+    {
+      "name": "follows-skill",
+      "type": "llm",
+      "focus": "trace",
+      "criteria": "Uses the character reference (full body plus face) with the maid-cafe theme prompt in 3-second cuts, keeps the defining features in every cut, and verifies frames before delivering."
+    },
+    {
+      "name": "skill-fired",
+      "type": "tool_used",
+      "tool": "Skill",
+      "input_match": "character-mv-video",
+      "min": 1,
+      "arm": "with-only"
+    }
+  ]
+}

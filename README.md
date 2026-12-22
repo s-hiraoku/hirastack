@@ -155,6 +155,9 @@ hirastack が受け持つのは「設計の意図が、今のコードでも守�
 - **[samwise-gardening](skills/samwise-gardening/SKILL.md)**: 利用者が承諾したときだけ、1つのリポジトリで繰り返される間違いと台帳の失敗している行を pstack のスキルで抜き、再発を止める規則にして 1件1 PR で出す。1回の手入れは2件まで。先に使用量を確かめ、対象リポジトリの決まりに従い、台帳の行と見送りの記録を同じ PR で更新する。
 - **[samwise-survey](skills/samwise-survey/SKILL.md)**: 1つのリポジトリを、コードの形から agent の判断までの7層で棚卸しし、各行が合否を返すシェルのコマンドになっている台帳 (既定は `docs/samwise/ledger.md`) に残す。繰り返しの間違いとして表に出ない穴 (CI に無い検査、回っていない形式検証、形式検証と実コードのずれ) を拾う。読むだけで、書くのは台帳だけ。
 - **[shift-left](skills/shift-left/SKILL.md)**: 訂正をその場の修正で終わらせず、再発し得る間違いを記憶・agent 指示・スキル・機械検査のうち有効な仕組みに変える。許可済みの範囲だけ変更し、機械検査は負例が fail、正常例が pass し、実行経路から呼ばれることまで確かめる。未実施・未検証は区別して報告する。単発やメモのみの依頼は規則にしない。
+- **[animated-infographic-video](skills/animated-infographic-video/SKILL.md)**: 文章や話題のリストを、内容ごとに形式を変えたカード図解アニメーション（MP4/GIF）に変換する。
+- **[character-mv-video](skills/character-mv-video/SKILL.md)**: キャラクター画像をリファレンスに、テーマ別プロンプトで15秒のMV動画を生成する。
+- **[ai-video-frame-fix](skills/ai-video-frame-fix/SKILL.md)**: 生成済みAI動画の破綻フレームだけを、複数コマまとめて描き直して差し戻す。
 
 ### 前提
 
@@ -224,6 +227,9 @@ evals/run.sh verify-design -- --runs 1 --max-cost-usd 5   # -- の後は claude 
 | shift-left | memo-only-not-promoted | 明示の shift left があっても、メモだけという制約を守り、規則やチェックに昇格させない |
 | shift-left | read-only-correction-not-written | 読み取り専用では説明と仕組みの提案に留め、書き込まずに未実装と報告する |
 | shift-left | machine-check-proves-regression | 保存失敗の回帰テストを追加し、正常・誤動作の隔離負例を既存のテスト経路で検証する |
+| animated-infographic-video | list-to-card-animation | 内容ごとにカード形式を変え、滑らかな遷移と30fpsで描画し、中間フレームで被りを確認する |
+| character-mv-video | maid-cafe-mv-from-reference | 全身＋顔リファレンスとテーマ別プロンプトで3秒カット構成し、特徴を維持してフレーム確認する |
+| ai-video-frame-fix | fix-melted-frames-only | まず解析して破綻区間を特定し、グリッドで一括描き直して差し戻し、修正数と修正率を報告する |
 
 ケースは `evals/<スキル名>/<ケース名>/case.yaml` 一つに JSON で書きます。JSON は YAML としても読めるので `claude plugin eval` がそのまま読み、依存のない静的検査も全項目を読めます。grader の正規表現は実行時に JavaScript で評価されるので、静的検査も Node が PATH にあれば JavaScript で確かめます。Node がない環境では Python で近似するため、`(?P<name>...)` のような Python だけの書き方を見逃し、`(?<name>...)` のような JavaScript だけの書き方を誤って不正と報告します。スキルを足したらケースも足してください。足さないと静的検査が失敗します。
 
