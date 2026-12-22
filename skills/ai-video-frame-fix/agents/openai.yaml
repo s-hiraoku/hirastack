@@ -1,3 +1,0 @@
-interface:
-  display_name: "AI video frame fix"
-  short_description: "Redraw only the broken frames of a generated AI video and composite them back"
