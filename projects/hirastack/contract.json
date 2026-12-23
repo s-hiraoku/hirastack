@@ -106,7 +106,7 @@
     },
     {
       "path": "skills/samwise-getting-started/SKILL.md",
-      "sha256": "3afa386a6f677f64127db239af4988d1a5444440fd525aeed55a4c740c93ca58",
+      "sha256": "1659b98e673068d98658f17c54eb744d50316668b057b834a19bd8c2f915d181",
       "role": "normative",
       "review": "reviewed",
       "summary": "samwiseの初回設定workflow。対象リポジトリ、台帳の置き場所、週1回の声かけの曜日・時刻、1回だけのpassを一つずつ聞く。登録先はagentが環境を見て選び(agentのクラウド定期実行→launchd/cron→デスクトップアプリの定期タスク→登録しない)、理由と制約を伝えて承諾を得てから登録する。セッション内だけの予定や期限切れになる予定は使わず、声かけは常に1つ。設定は同梱のscripts/schedule.pyが行い、登録内容の読み戻しと試し実行が通るまで登録済みと言わない。声かけは読み取りだけで、台帳のチェックは実行せず新しく失敗になった行を読む。承諾なしにpassを始めない。変更は同じ登録先で置き換える。 試し実行だけが失敗した登録は生きていると伝え、次の候補に移るかやめるなら解除する。時間帯と言語も保存する。"
@@ -291,7 +291,7 @@
           "path": "skills/samwise-getting-started/SKILL.md",
           "start": 45,
           "end": 45,
-          "excerpt_sha256": "7bf1d2796a3bed433c84cb240a618fde0d58c5b4559649a19959fce53f53710f"
+          "excerpt_sha256": "3d5b62383c233cae102479bf250b663603e2479987876300f7351ed4cdb5c392"
         }
       ],
       "checks": [

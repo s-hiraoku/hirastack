@@ -42,7 +42,7 @@ pass the owner's answers the same way every time: `--repo owner/name=ledger/path
 2. list your scheduled tasks and pipe that JSON into `check` with the same answers. fix what it reports and list again. if your scheduler can't give you JSON, compare the name, time and prompt with `spec` yourself, and tell the owner you compared them by eye.
 3. start the task once, and read what the run did.
 
-say the offer is registered only when `install` prints `"ok": true`, or when `check` does and the test run read every repo. otherwise say it isn't, and what is missing. if `install` prints `"registered": true` with `"ok": false`, the entry is live but its test failed: say so, say what failed, and offer the next row. run `uninstall` if the owner declines or another row takes over. a `refused` install changed nothing, so don't uninstall after one.
+say the offer is registered only when `install` prints `"ok": true`, or when `check` does and the test run read every repo. otherwise say it isn't, and what is missing. if `install` prints `"registered": true` with `"ok": false`, the entry is live but its test failed: say so, say what failed, and offer the next row. run `uninstall` if the owner declines, another row takes over, or no other row passes. a `refused` install changed nothing, so don't uninstall after one.
 
 ## Then
 - save the repos, their ledger paths, the weekly day, time and time zone, the language, and which scheduler holds the offer with your agent's memory feature, so later sessions can read them. if your agent has no memory feature, tell the owner the answers won't carry to later sessions.
