@@ -189,8 +189,13 @@ def check_native(conf, listed):
     cron = first_value(task, ("cron_expression", "cron", "schedule"))
     zone = first_value(task, ("timezone", "time_zone"))
     forms = accepted_crons(conf)
-    if cron not in forms.values() and not (cron == cron_expression(conf) and zone == conf["timezone"]):
-        problems.append(f"schedule is {cron!r}, expected one of {sorted(forms.values())}")
+    right = [forms["with_timezone"]]
+    if zone == conf["timezone"]:
+        right.append(cron_expression(conf))
+    if zone in (None, "UTC", "Etc/UTC") and "utc" in forms:
+        right.append(forms["utc"])
+    if cron not in right:
+        problems.append(f"schedule is {cron!r} in time zone {zone or 'UTC (none listed)'}, expected one of {right}")
     prompt = first_value(task, ("prompt", "instructions"))
     if not isinstance(prompt, str) or prompt.strip() != offer_prompt(conf).strip():
         problems.append("prompt differs from the one `spec` prints; register it unchanged")
@@ -227,12 +232,12 @@ def without_block(table):
     return re.sub(rf"^{re.escape(CRON_BEGIN)}\n.*?^{re.escape(CRON_END)}\n?", "", table, flags=re.S | re.M)
 
 
-def runner_argv():
-    return [sys.executable, str(home() / "schedule.py"), "run"]
+def runner_argv(conf):
+    return [conf["python"], str(home() / "schedule.py"), "run"]
 
 
 def cron_block(conf):
-    command = " ".join(shlex.quote(part) for part in runner_argv())
+    command = " ".join(shlex.quote(part) for part in runner_argv(conf))
     log = shlex.quote(str(home() / "run.log"))
     line = f"{cron_expression(conf)} {command} >>{log} 2>&1".replace("%", r"\%")
     return f"{CRON_BEGIN}\n{line}\n{CRON_END}\n"
@@ -241,7 +246,7 @@ def cron_block(conf):
 def launch_agent(conf):
     hour, minute = conf["time"]
     log = str(home() / "run.log")
-    return {"Label": LABEL, "ProgramArguments": runner_argv(), "ProcessType": "Background",
+    return {"Label": LABEL, "ProgramArguments": runner_argv(conf), "ProcessType": "Background",
             "StartCalendarInterval": {"Weekday": DAYS.index(conf["day"]), "Hour": hour, "Minute": minute},
             "StandardOutPath": log, "StandardErrorPath": log}
 
@@ -307,7 +312,19 @@ def register(conf, scheduler):
             table += "\n"
         write_crontab(table + cron_block(conf))
         return
-    write_private(plist_path(), plistlib.dumps(launch_agent(conf)).decode())
+    previous = plist_path().read_text() if plist_path().exists() else None
+    problem = load_agent(plistlib.dumps(launch_agent(conf)).decode())
+    if problem:
+        if previous is None:
+            plist_path().unlink()
+        elif load_agent(previous):
+            problem += "; the earlier job could not be loaded again either"
+        raise Refused(f"launchctl bootstrap failed: {problem}")
+
+
+def load_agent(plist):
+    """Replace the loaded job with this one; returns what went wrong, or None."""
+    write_private(plist_path(), plist)
     service = f"{gui_domain()}/{LABEL}"
     call(["launchctl", "enable", service])
     call(["launchctl", "bootout", service])
@@ -315,14 +332,14 @@ def register(conf, scheduler):
     for _ in range(10):
         result = call(["launchctl", "bootstrap", gui_domain(), str(plist_path())])
         if result.returncode == 0:
-            return
+            return None
         time.sleep(0.5)
-    raise Refused(f"launchctl bootstrap failed: {result.stderr.strip()}")
+    return result.stderr.strip() or f"exit {result.returncode}"
 
 
-def probe(scheduler):
+def probe(conf):
     """Fire the registered job once in test mode and wait for its own report."""
-    token = uuid.uuid4().hex
+    scheduler, token = conf["scheduler"], uuid.uuid4().hex
     marker = home() / "probe"
     write_private(marker, token)
     try:
@@ -335,7 +352,7 @@ def probe(scheduler):
             env = {"HOME": str(Path.home()), "PATH": "/usr/bin:/bin", "SHELL": "/bin/sh"}
             env.update({name: os.environ[name] for name in ("USER", "LOGNAME") if name in os.environ})
             try:
-                call(runner_argv(), env=env, cwd=Path.home(), timeout=PROBE_SECONDS)
+                call(runner_argv(conf), env=env, cwd=Path.home(), timeout=PROBE_SECONDS)
             except subprocess.TimeoutExpired:
                 pass
         deadline = time.monotonic() + (PROBE_SECONDS if scheduler == "launchd" else 0)
@@ -355,7 +372,7 @@ def probe(scheduler):
 
 
 def gh(*argv):
-    result = call(["gh", *argv], timeout=120)
+    result = call(["gh", *argv], timeout=120, errors="replace")
     if result.returncode:
         raise RuntimeError(f"gh {argv[0]} {argv[1]}: {result.stderr.strip()[:300]}")
     return result.stdout
@@ -371,7 +388,13 @@ def failing_rows(markdown):
         cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", line.strip())[1:-1]]
         if header is None:
             header = [cell.lower() for cell in cells]
-        elif len(cells) == len(header) and {"id", "row", "status"} <= set(header):
+            continue
+        extra = len(cells) - len(header)
+        if extra > 0 and "check" in header:
+            # An unescaped pipe in the shell command splits its cell.
+            at = header.index("check")
+            cells[at:at + extra + 1] = ["|".join(cells[at:at + extra + 1])]
+        if len(cells) == len(header) and {"id", "row", "status"} <= set(header):
             row = dict(zip(header, cells))
             if row["status"].strip("`").lower() == "fail":
                 rows[row["id"]] = row["row"]
@@ -383,20 +406,21 @@ def ledger_at(repo, ref):
     try:
         return gh("api", path, "-H", "Accept: application/vnd.github.raw")
     except RuntimeError as error:
-        if "404" in str(error):
+        if "(HTTP 404)" in str(error):
             return ""
         raise
 
 
-def look(repo, since):
+def look(repo, since, known):
+    """New pull requests, newly failing rows, and the ids of every failing row."""
     prs = json.loads(gh("pr", "list", "--repo", repo["name"], "--state", "all", "--search", f"created:>={since}",
-                        "--limit", "100", "--json", "number,title,url"))
+                        "--limit", "1000", "--json", "number,title,url"))
     now = failing_rows(ledger_at(repo, None))
-    before = {}
-    if now:
+    before = known or []
+    if now and known is None:
         commits = json.loads(gh("api", f"repos/{repo['name']}/commits?path={repo['ledger']}&until={since}&per_page=1"))
         before = failing_rows(ledger_at(repo, commits[0]["sha"])) if commits else {}
-    return prs, {key: text for key, text in now.items() if key not in before}
+    return prs, {key: text for key, text in now.items() if key not in before}, sorted(now)
 
 
 def collect_diffs(found):
@@ -441,8 +465,8 @@ def notify(text):
         pass
 
 
-def write_offer(conf, found, errors, today):
-    lines = [f"# samwise weekly offer, {today}", ""]
+def write_offer(conf, found, errors, now):
+    lines = [f"# samwise weekly offer, {now:%Y-%m-%d}", ""]
     for name, (prs, rows) in found.items():
         if prs or rows:
             lines.append(f"## {name}")
@@ -463,7 +487,7 @@ def write_offer(conf, found, errors, today):
     if errors:
         lines += ["## Not checked", *[f"- {error}" for error in errors], ""]
     lines.append("To garden, ask your agent to run samwise-gardening on one of these repositories. Nothing starts until you do.")
-    path = home() / "offers" / f"{today}.md"
+    path = home() / "offers" / f"{now:%Y-%m-%d-%H%M%S}.md"
     write_private(path, "\n".join(lines) + "\n")
     return path
 
@@ -503,19 +527,22 @@ def run_weekly():
     started = stamp()
     week_ago = stamp(dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7))
     state = read_json(home() / "state.json", {})
-    since = state.get("since", {})
+    since, failing = state.get("since", {}), state.get("failing", {})
     found, errors = {}, []
     for repo in conf["repos"]:
         try:
-            found[repo["name"]] = look(repo, since.get(repo["name"], week_ago))
+            name = repo["name"]
+            prs, rows, still = look(repo, since.get(name, week_ago), failing.get(name))
+            found[name], failing[name] = (prs, rows), still
         except (RuntimeError, OSError, ValueError, subprocess.TimeoutExpired) as error:
             errors.append(f"{repo['name']}: {error}")
     spotted = any(prs or rows for prs, rows in found.values())
     offer = None
     if spotted or errors:
-        offer = str(write_offer(conf, found, errors, dt.date.today().isoformat()))
+        offer = str(write_offer(conf, found, errors, dt.datetime.now()))
     # A repository that couldn't be read keeps its old cutoff, so next week still covers it.
     state["since"] = {repo["name"]: started if repo["name"] in found else since.get(repo["name"], week_ago) for repo in conf["repos"]}
+    state["failing"] = {repo["name"]: failing[repo["name"]] for repo in conf["repos"] if repo["name"] in failing}
     state["last_run"] = {"at": started, "ok": not errors, "errors": errors, "offer": offer}
     write_json(home() / "state.json", state)
     if offer:
@@ -560,7 +587,7 @@ def command_install(args):
         raise Refused("the weekly look needs the GitHub CLI (gh), signed in")
     if scheduler == "launchd" and foreign_agent():
         raise Refused(f"{plist_path()} belongs to another job; remove it first")
-    conf.update(scheduler=scheduler, path=os.environ["PATH"], agent_path=None if args.no_agent else shutil.which("claude"))
+    conf.update(scheduler=scheduler, python=sys.executable, path=os.environ["PATH"], agent_path=None if args.no_agent else shutil.which("claude"))
     if args.dry_run:
         entry = launch_agent(conf) if scheduler == "launchd" else cron_block(conf)
         return {"ok": True, "dry_run": True, "settings": conf, "entry": entry}
@@ -568,8 +595,9 @@ def command_install(args):
     source, copy = Path(__file__).resolve(), home() / "schedule.py"
     if source != copy.resolve():
         write_private(copy, source.read_text())
-    write_json(home() / "config.json", conf)
+    # Settings follow the registration, so a refused one leaves the earlier offer as it was.
     register(conf, scheduler)
+    write_json(home() / "config.json", conf)
     return command_verify(args)
 
 
@@ -579,7 +607,7 @@ def command_verify(_):
         raise Refused("nothing is installed; run install first")
     if not matches(conf, conf["scheduler"]):
         return {"ok": False, "registered": False, "errors": [f"{conf['scheduler']} does not hold the expected entry"]}
-    test = probe(conf["scheduler"])
+    test = probe(conf)
     return {"ok": test["ok"], "registered": True, "scheduler": conf["scheduler"], "test_run": test,
             "weekly_look_by": "claude" if conf["agent_path"] else "none: the offer only lists pull requests and failing rows"}
 

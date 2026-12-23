@@ -38,14 +38,14 @@ pass the owner's answers the same way every time: `--repo owner/name=ledger/path
 **Row 2.** run `install --scheduler launchd` (or `cron`) with the answers. it writes the entry, reads it back and fires one test run. running it again replaces the entry. each weekly run lists new PRs and newly failing ledger rows with `gh`, asks Claude to look at the diffs with every tool turned off, writes the offer under `~/.samwise/offers/` and shows a notification. if nothing is new it stays quiet and asks no model. without the `claude` CLI the offer only lists what is new.
 
 **Rows 1 and 3.**
-1. run `spec` with the answers. create one scheduled task with the `name` and `prompt` it prints, unchanged, and one of its `cron` values. if the scheduler takes a day, a time and a time zone instead, enter the owner's answers.
+1. run `spec` with the answers. create one scheduled task with the `name` and `prompt` it prints, unchanged, and one of its `cron` values: `with_timezone`, or `utc` only if the scheduler reads a bare cron line as UTC. if the scheduler takes a day, a time and a time zone instead, enter the owner's answers.
 2. list your scheduled tasks and pipe that JSON into `check` with the same answers. fix what it reports and list again. if your scheduler can't give you JSON, compare the name, time and prompt with `spec` yourself, and tell the owner you compared them by eye.
 3. start the task once, and read what the run did.
 
-say the offer is registered only when `install` prints `"ok": true`, or when `check` does and the test run read every repo. otherwise say it isn't, and what is missing.
+say the offer is registered only when `install` prints `"ok": true`, or when `check` does and the test run read every repo. otherwise say it isn't, and what is missing. if `install` prints `"registered": true` with `"ok": false`, the entry is live but its test failed: say so, say what failed, and offer the next row. run `uninstall` if the owner declines or another row takes over. a `refused` install changed nothing, so don't uninstall after one.
 
 ## Then
-- save the repos, their ledger paths, the weekly day and time, and which scheduler holds the offer with your agent's memory feature, so later sessions can read them. if your agent has no memory feature, tell the owner the answers won't carry to later sessions.
+- save the repos, their ledger paths, the weekly day, time and time zone, the language, and which scheduler holds the offer with your agent's memory feature, so later sessions can read them. if your agent has no memory feature, tell the owner the answers won't carry to later sessions.
 - tell the owner where the offer will show up, and how to stop it.
 - if they said yes to the one-time pass, run the samwise-gardening skill. if they said no or didn't answer, don't start it.
 
