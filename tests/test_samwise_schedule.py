@@ -247,6 +247,14 @@ class SamwiseScheduleTests(unittest.TestCase):
         self.assertEqual(since["acme/shop"], "2026-01-05T00:00:00Z")
         self.assertNotEqual(since["acme/api"], "2026-01-05T00:00:00Z")
 
+    def test_a_full_pull_request_list_is_reported_as_partial(self):
+        self.on("Linux")
+        self.install("cron", "--no-agent")
+        self.world(prs={"acme/shop": [{"number": n, "title": "t", "url": f"https://example.test/{n}"} for n in range(1000)]})
+        code, result = self.cli("run")
+        self.assertEqual(code, 1)
+        self.assertIn("acme/shop: only 1000 pull requests", Path(result["offer"]).read_text())
+
     def test_offer_survives_a_failing_model(self):
         self.on("Linux")
         self.install("cron")

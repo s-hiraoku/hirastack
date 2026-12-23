@@ -411,10 +411,13 @@ def ledger_at(repo, ref):
         raise
 
 
+PR_LIMIT = 1000  # GitHub search returns no more than this
+
+
 def look(repo, since, known):
     """New pull requests, newly failing rows, and the ids of every failing row."""
     prs = json.loads(gh("pr", "list", "--repo", repo["name"], "--state", "all", "--search", f"created:>={since}",
-                        "--limit", "1000", "--json", "number,title,url"))
+                        "--limit", str(PR_LIMIT), "--json", "number,title,url"))
     now = failing_rows(ledger_at(repo, None))
     before = known or []
     if now and known is None:
@@ -534,6 +537,8 @@ def run_weekly():
             name = repo["name"]
             prs, rows, still = look(repo, since.get(name, week_ago), failing.get(name))
             found[name], failing[name] = (prs, rows), still
+            if len(prs) >= PR_LIMIT:
+                errors.append(f"{name}: only {PR_LIMIT} pull requests since {since.get(name, week_ago)} are listed; any others were not looked at")
         except (RuntimeError, OSError, ValueError, subprocess.TimeoutExpired) as error:
             errors.append(f"{repo['name']}: {error}")
     spotted = any(prs or rows for prs, rows in found.values())
