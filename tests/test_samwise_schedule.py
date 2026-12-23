@@ -20,6 +20,8 @@ verb = sys.argv[1]
 if verb == "print":
     sys.exit(0 if "/local." not in sys.argv[2] or loaded.exists() else 113)
 if verb == "bootout":
+    if (ROOT / "bootout-fails").exists():
+        sys.exit("Boot-out failed: 5")
     loaded.unlink(missing_ok=True)
 if verb == "bootstrap":
     if (ROOT / "bootstrap-fails").exists() and "10" in Path(sys.argv[3]).read_text().split("<key>Hour</key>")[1][:40]:
@@ -177,6 +179,19 @@ class SamwiseScheduleTests(unittest.TestCase):
                 self.assertNotIn("could not be restored", refusal)
                 self.assertTrue(self.cli("status")[1]["registered"])
                 self.cli("uninstall")
+
+    def test_job_that_launchd_keeps_is_not_reported_as_removed(self):
+        self.on("Darwin")
+        (self.root / "bootout-fails").touch()
+        plist = self.root / "Library/LaunchAgents/local.samwise.weekly-offer.plist"
+        with mock.patch.object(self.module.time, "sleep"):
+            with mock.patch.object(self.module, "write_json", side_effect=OSError("no space left")):
+                self.assertIn("could not be restored: launchd still holds", self.install("launchd")[1]["refused"])
+            self.assertTrue(plist.exists())
+            self.assertIn("launchd still holds", self.cli("uninstall")[1]["refused"])
+            self.assertTrue(plist.exists())
+            (self.root / "bootout-fails").unlink()
+            self.assertEqual(self.cli("uninstall")[1]["removed"], ["launchd"])
 
     def test_refusal_says_when_the_earlier_job_is_gone(self):
         self.on("Darwin")

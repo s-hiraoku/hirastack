@@ -318,8 +318,7 @@ def register(conf, scheduler):
 
     def restore():
         if previous is None:
-            call(["launchctl", "bootout", f"{gui_domain()}/{LABEL}"])
-            plist_path().unlink()
+            remove_agent()
             return
         problem = load_agent(previous)
         if problem:
@@ -337,6 +336,18 @@ def refuse_after(undo, reason):
     except (Refused, OSError) as error:
         reason += f"; the earlier registration could not be restored: {error}"
     raise Refused(reason)
+
+
+def remove_agent():
+    """Unload the job, and delete its plist only once launchd no longer holds it."""
+    service = f"{gui_domain()}/{LABEL}"
+    result = call(["launchctl", "bootout", service])
+    for _ in range(10):
+        if call(["launchctl", "print", service]).returncode:
+            plist_path().unlink()
+            return
+        time.sleep(0.5)
+    raise Refused(f"launchd still holds {LABEL}: {result.stderr.strip() or 'bootout did not remove it'}")
 
 
 def load_agent(plist):
@@ -653,8 +664,7 @@ def command_uninstall(_):
         if plist_path().exists():
             if foreign_agent():
                 raise Refused(f"{plist_path()} belongs to another job; left untouched")
-            call(["launchctl", "bootout", f"{gui_domain()}/{LABEL}"])
-            plist_path().unlink()
+            remove_agent()
             removed.append("launchd")
     elif shutil.which("crontab"):
         table = read_crontab()
