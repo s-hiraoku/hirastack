@@ -49,6 +49,13 @@
       "summary": "汎用runnerの責務・contract・再利用の仕様。意味判断と機械検査、証拠scopeの限界を明示。"
     },
     {
+      "path": "docs/samwise/ledger.md",
+      "sha256": "82dae8a48155537ae9b113fa82568849ac3050cef04c18bbadfaa32b83543ad8",
+      "role": "context",
+      "review": "reviewed",
+      "summary": "hirastack自身のsamwiseの台帳。7層ごとの安全策を1行ずつ、リポジトリの最上位で動かすシェルのcheckと状態(pass/fail/manual)で記録する。failは安全策がまだ無いという意味で、要件や不具合ではない。manualの行は合格にしない。表の下に調査の日付と変更を残す。"
+    },
+    {
       "path": "docs/workflow.md",
       "sha256": "717666b82e33b24d493a1eb0597cb3dfe89ded954e81a251ca5945ef3f444e3e",
       "role": "context",
