@@ -151,7 +151,7 @@ hirastack が受け持つのは「設計の意図が、今のコードでも守�
 - **[create-design-verification](skills/create-design-verification/SKILL.md)**: 全文書を調査し、設計原則・仕様・検証スキルを生成して実証する。
 - **[maintain-design-verification](skills/maintain-design-verification/SKILL.md)**: 設計・実装・検証の変化を分類し、検証資産を保守する。
 - **[verify-design](skills/verify-design/SKILL.md)**: 対象の契約と既存 verify スキルを解決し、実行して証拠・不足を報告する。
-- **[samwise-getting-started](skills/samwise-getting-started/SKILL.md)**: コードベースの庭師 samwise を始める。手入れするリポジトリ、台帳の置き場所、週1回の声かけの曜日・時刻を聞き、agent の memory 機能に保存して、agent のスケジュール機能で声かけを登録する。声かけでは台帳のチェックも読み取りだけで回す。リポジトリ・置き場所・時刻の変更にも使う。
+- **[samwise-getting-started](skills/samwise-getting-started/SKILL.md)**: コードベースの庭師 samwise を始める。手入れするリポジトリ、台帳の置き場所、週1回の声かけの曜日・時刻を聞き、環境に合う登録先（agent のクラウド定期実行 → launchd / cron → デスクトップアプリの定期タスク）を選ぶ。登録内容の生成・照合・試し実行は同梱の `scripts/schedule.py` が行い、確かめられるまで登録済みと言わない。声かけは新しい PR と、台帳で新しく失敗になった行を読むだけで、台帳のチェックは実行しない。変更と、動いているかの確認にも使う。
 - **[samwise-gardening](skills/samwise-gardening/SKILL.md)**: 利用者が承諾したときだけ、1つのリポジトリで繰り返される間違いと台帳の失敗している行を pstack のスキルで抜き、再発を止める規則にして 1件1 PR で出す。1回の手入れは2件まで。先に使用量を確かめ、対象リポジトリの決まりに従い、台帳の行と見送りの記録を同じ PR で更新する。
 - **[samwise-survey](skills/samwise-survey/SKILL.md)**: 1つのリポジトリを、コードの形から agent の判断までの7層で棚卸しし、各行が合否を返すシェルのコマンドになっている台帳 (既定は `docs/samwise/ledger.md`) に残す。繰り返しの間違いとして表に出ない穴 (CI に無い検査、回っていない形式検証、形式検証と実コードのずれ) を拾う。読むだけで、書くのは台帳だけ。
 - **[shift-left](skills/shift-left/SKILL.md)**: 訂正をその場の修正で終わらせず、再発し得る間違いを記憶・agent 指示・スキル・機械検査のうち有効な仕組みに変える。許可済みの範囲だけ変更し、機械検査は負例が fail、正常例が pass し、実行経路から呼ばれることまで確かめる。未実施・未検証は区別して報告する。単発やメモのみの依頼は規則にしない。
@@ -162,7 +162,7 @@ hirastack が受け持つのは「設計の意図が、今のコードでも守�
 | --- | --- | --- |
 | setup-hirastack、create / maintain-design-verification、verify-design | Python 3.11 以上、Git、POSIX `ps`。plugin 以外で入れた場合は `uv` か `pipx` | 対象の実動検証に必要な runtime とサービス（契約に記載） |
 | open-verified-pr | Git、対象プロジェクトが PR 前に求めるチェック、push と PR 作成の権限 | 形式検証がある場合は pstack の statechart と create/maintain-formal-verification-skill（Claude Code では `claude plugin marketplace add cursor/plugins` → `claude plugin install pstack@cursor-plugins`）。TLA+ は Node（tla-ts）、statechart が Java TLC を使う版では Java |
-| samwise-getting-started、samwise-gardening、samwise-survey | agent の memory 機能とスケジュール機能（無ければ、保存や週1回の声かけができないことを利用者に伝える）。gardening は pstack の correct、no-comments、no-prose、create-verification-skill、create-formal-verification-skill、maintain-formal-verification-skill、poteto-mode（入れ方は open-verified-pr の行と同じ。7つとも pstack 0.15.51 で確認）。survey は Git だけ（台帳の各行のコマンドが使うツールは対象リポジトリ側） | agent の使用量の確認機能（無ければ残りが少ない前提で縮小する）、クラウドエージェントへの委任機能（無ければ自分で作業する） |
+| samwise-getting-started、samwise-gardening、samwise-survey | agent の memory 機能（無ければ、保存できないことを利用者に伝える）。getting-started は Python 3.9 以上と、agent のクラウド定期実行、launchd / cron（サインイン済みの `gh` が必要。差分を読むのは `claude` CLI があるときだけ）、デスクトップアプリの定期タスクのどれか（無ければ、週1回の声かけができないことを利用者に伝える）。gardening は pstack の correct、no-comments、no-prose、create-verification-skill、create-formal-verification-skill、maintain-formal-verification-skill、poteto-mode（入れ方は open-verified-pr の行と同じ。7つとも pstack 0.15.51 で確認）。survey は Git だけ（台帳の各行のコマンドが使うツールは対象リポジトリ側） | agent の使用量の確認機能（無ければ残りが少ない前提で縮小する）、クラウドエージェントへの委任機能（無ければ自分で作業する） |
 | shift-left | なし（訂正・提案のみなら外部ツール不要） | 対象の記憶・ファイルへの書き込み権限、機械検査に必要な検証環境。自動実行・グローバル設定変更は別途明示的な承認が必要 |
 
 汎用 CLI に追加の Python package は不要です。現在のプロセス管理は macOS/Linux 用で、自分の process group の終了を観測できる実行環境が必要です。観測が拒否された場合は成功とせず scratch を保持します。

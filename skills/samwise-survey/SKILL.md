@@ -23,7 +23,7 @@ cheapest and most deterministic first. agent judgment is the last resort, only f
 ## The ledger
 one markdown table with the columns id, layer, row, check, status, note.
 - row: the safeguard, stated so that pass means it is in place.
-- check: a shell one-liner run from the repo root, exit 0 for pass. tool and file names go here, never in this skill. a row with no possible command gets `manual` and is never marked pass by the survey.
+- check: a shell one-liner run from the repo root, exit 0 for pass. tool and file names go here, never in this skill. write a pipe as `\|` so it doesn't split the table cell. a row with no possible command gets `manual` and is never marked pass by the survey.
 - status: `pass`, `fail`, `manual` or `declined`. `declined` means the owner said no: keep the reason in note and don't offer the row again unless the owner reopens it.
 - note: the PR that fixed the row, or why it was declined.
 
