@@ -50,7 +50,7 @@
     },
     {
       "path": "docs/samwise/ledger.md",
-      "sha256": "82dae8a48155537ae9b113fa82568849ac3050cef04c18bbadfaa32b83543ad8",
+      "sha256": "f8dea10aca0a7ee6ffdf07d5031e1422b13bfa3933095f851fc21362585185e5",
       "role": "context",
       "review": "reviewed",
       "summary": "hirastack自身のsamwiseの台帳。7層ごとの安全策を1行ずつ、リポジトリの最上位で動かすシェルのcheckと状態(pass/fail/manual)で記録する。failは安全策がまだ無いという意味で、要件や不具合ではない。manualの行は合格にしない。表の下に調査の日付と変更を残す。"
