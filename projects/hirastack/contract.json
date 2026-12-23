@@ -15,17 +15,17 @@
     },
     {
       "path": "README.md",
-      "sha256": "8706a3c74c3c9a102b4dc690ec753f3ef616bcd04069c5811af52149166b8a2b",
+      "sha256": "49fce4a80617ba68a8a4b0ebdc088e2a575419003aaeaf696258fe8af97d9696",
       "role": "normative",
       "review": "reviewed",
-      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、eval ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。 一度古い版に置き換わったREADMEを直前の版に戻し。 staleのauditが出すreview_hints（moved/changed/past_end/missing）と、CLIは契約を書き換えないことを記載。 冒頭で同じpluginにsamwiseの3スキルがあることを示し、doctorがsamwise-gardeningのpstack依存も確かめてmissing_pstack_skillsを出すと記載。 verify-designのevalケースplain-test-run-not-takenを表に追加。 animated-infographic-videoのリファレンス・前提（カード数/比率/Light・Dark対応、システムChrome含む）・evalケースを追加。 character-mv-videoのリファレンス・前提・evalケースを追加。 ai-video-frame-fixのリファレンス・前提・evalケースを追加。 shift-leftのモデル呼び出し可能なリファレンス、権限と検証環境の前提、明示/暗黙起動・単発/メモのみ・読み取り専用・機械検査の6件のevalを追加。 動画の3スキル（animated-infographic-video・character-mv-video・ai-video-frame-fix）のリファレンス・前提・evalケースを外し、hirastack-creativeへ分けたことを冒頭に記載。 #26で動画の3スキル（animated-infographic-video・character-mv-video・ai-video-frame-fix）のリファレンスとevalケースを再び追加。 #26で戻った動画の3スキルのリファレンスとevalケースを再び外し、hirastack-creativeだけに置く形に戻した。"
+      "summary": "汎用CLI/skillの入口、前提、終了code、未検証判定。対象固有の契約は対象リポジトリ側、hirastack内はself契約のみ。mattpocock/skillsと同じ構成の導入（agent別plugin/skills.sh、更新方法）、/setup-hirastack、失敗モード別のスキル説明、利用者/モデル呼び出し別リファレンス、スキル別前提、version同時更新、doctor。 モデルも呼ぶスキルにsamwiseの2スキルを追加し、前提にagentのmemory・スケジュール機能とpstackの6スキルを記載。 スキルの検証を静的検査（hirastack skills、CI）と振る舞いeval（claude plugin eval、手元・有料）の二段で説明し、eval ケースの確認内容を表にする。 振る舞いevalはCIで回さず、evals/run.shで必要なときに手元で実行する。 inventory例は--specで契約自身を除く。 samwise-surveyを追加し、gardeningの台帳・2件上限・対象リポジトリの決まり、getting-startedの台帳の置き場所、pstackの7スキル目(maintain-formal-verification-skill)を記載。 一度古い版に置き換わったREADMEを直前の版に戻し。 staleのauditが出すreview_hints（moved/changed/past_end/missing）と、CLIは契約を書き換えないことを記載。 冒頭で同じpluginにsamwiseの3スキルがあることを示し、doctorがsamwise-gardeningのpstack依存も確かめてmissing_pstack_skillsを出すと記載。 verify-designのevalケースplain-test-run-not-takenを表に追加。 animated-infographic-videoのリファレンス・前提（カード数/比率/Light・Dark対応、システムChrome含む）・evalケースを追加。 character-mv-videoのリファレンス・前提・evalケースを追加。 ai-video-frame-fixのリファレンス・前提・evalケースを追加。 shift-leftのモデル呼び出し可能なリファレンス、権限と検証環境の前提、明示/暗黙起動・単発/メモのみ・読み取り専用・機械検査の6件のevalを追加。 動画の3スキル（animated-infographic-video・character-mv-video・ai-video-frame-fix）のリファレンス・前提・evalケースを外し、hirastack-creativeへ分けたことを冒頭に記載。 #26で動画の3スキル（animated-infographic-video・character-mv-video・ai-video-frame-fix）のリファレンスとevalケースを再び追加。 #26で戻った動画の3スキルのリファレンスとevalケースを再び外し、hirastack-creativeだけに置く形に戻した。 samwise-getting-startedが登録先を選び、同梱のschedule.pyが登録内容の生成・照合・試し実行をすること、声かけは台帳の記録済みの結果を読むだけでチェックを実行しないこと、必要なツールを記載。"
     },
     {
       "path": "THIRD_PARTY.md",
-      "sha256": "2d8007c1499c6793b924e0b5dc6aa66541d22323d352c889e6e775d3c15fd048",
+      "sha256": "073cbb6b38298ba6e421f58182a74661350360c7295ab08598e596aec1fcdf66",
       "role": "context",
       "review": "reviewed",
-      "summary": "upstream revisionとMIT notice、翻案範囲、新規coordinatorを区別する出典台帳。 PR作成スキルが参照する上流の形式検証skillのrevisionとblob。 外部checkerのtla-tsの参照revision。 導入構成とsetup-hirastackの手順の参照元としてmattpocock/skillsのrevision・blob・MIT notice。 samwiseの本文が依頼者提供で上流未確認であること、agent固有機能の一般化、参照するpstack 6スキルのrevisionとblob。 samwise 2スキルへのhirastackの変更が上流でなく依頼者提供の本文への変更であること、maintain-formal-verification-skillのblob、samwise-surveyが新規で7層は依頼者提供の一覧に従うこと。"
+      "summary": "upstream revisionとMIT notice、翻案範囲、新規coordinatorを区別する出典台帳。 PR作成スキルが参照する上流の形式検証skillのrevisionとblob。 外部checkerのtla-tsの参照revision。 導入構成とsetup-hirastackの手順の参照元としてmattpocock/skillsのrevision・blob・MIT notice。 samwiseの本文が依頼者提供で上流未確認であること、agent固有機能の一般化、参照するpstack 6スキルのrevisionとblob。 samwise 2スキルへのhirastackの変更が上流でなく依頼者提供の本文への変更であること、maintain-formal-verification-skillのblob、samwise-surveyが新規で7層は依頼者提供の一覧に従うこと。 samwise-getting-startedの登録先の選択とscripts/schedule.pyがhirastackの新規であることを追記。"
     },
     {
       "path": "docs/architecture.md",
@@ -106,10 +106,10 @@
     },
     {
       "path": "skills/samwise-getting-started/SKILL.md",
-      "sha256": "539082cd238eaf8a231a97e04054d2d4f20e1609bc4727a0d90da269a47113cb",
+      "sha256": "763c2e670e705714cfe45e58b67c414fb20b72d409128b46fc977cafa17f9aa1",
       "role": "normative",
       "review": "reviewed",
-      "summary": "samwiseの初回設定workflow。対象リポジトリと週1回の声かけの曜日・時刻を一つずつ聞き、agentのmemory機能に保存し、agentのスケジュール機能で読み取り専用の声かけを登録する。承諾なしにpassを始めない。変更は既存の記録と予定をその場で更新する。 台帳の置き場所も聞いて保存し、memoryが見えない定期実行に備えて対象と台帳のパスを声かけのpromptに書き、声かけで台帳のチェックを変更なしで回す。 予定に期限があるか開いている間しか動かないなら、いつ止まるかと更新方法をオーナーに伝える。"
+      "summary": "samwiseの初回設定workflow。対象リポジトリ、台帳の置き場所、週1回の声かけの曜日・時刻、1回だけのpassを一つずつ聞く。登録先はagentが環境を見て選び(agentのクラウド定期実行→launchd/cron→デスクトップアプリの定期タスク→登録しない)、理由と制約を伝えて承諾を得てから登録する。セッション内だけの予定や期限切れになる予定は使わず、声かけは常に1つ。設定は同梱のscripts/schedule.pyが行い、登録内容の読み戻しと試し実行が通るまで登録済みと言わない。声かけは読み取りだけで、台帳のチェックは実行せず新しく失敗になった行を読む。承諾なしにpassを始めない。変更は同じ登録先で置き換える。"
     },
     {
       "path": "skills/samwise-gardening/SKILL.md",
@@ -278,6 +278,25 @@
       "checks": [
         "self-doctor-packaging"
       ]
+    },
+    {
+      "id": "SELF-007",
+      "title": "samwiseの声かけの登録は確かめてから報告する",
+      "statement": "schedule.pyは同じ回答から同じ登録内容を作り、二重に登録せず、読み戻しと試し実行の両方が通ったときだけ成功を返す。",
+      "rationale": "登録の指示だけでは、登録されなかったことや動かなくなったことに誰も気づけない。",
+      "scope": "launchd・cronの登録・照合・試し実行・解除、週1回の実行、agent自身のスケジュール機能の一覧との照合。登録先の選択とagent側の登録操作は対象外。",
+      "decision": "accepted",
+      "citations": [
+        {
+          "path": "skills/samwise-getting-started/SKILL.md",
+          "start": 45,
+          "end": 45,
+          "excerpt_sha256": "761f620f8f78a79744a1c55f0c2618c61323c18ae50acab0b28079adeaadac77"
+        }
+      ],
+      "checks": [
+        "self-samwise-schedule"
+      ]
     }
   ],
   "checks": [
@@ -443,6 +462,23 @@
       "protocol": "exit",
       "proves": "全スキルのfrontmatter・相対リンク・plugin.jsonの列挙・openai.yamlの呼び出し方針が整合し、各スキルにclaude plugin evalが読める形式のevalケースがある。",
       "limitations": "形式の検査だけ。スキルの振る舞いはclaude plugin evalの実行結果でしか示せず、この契約は振る舞いの合格を主張しない。evalケース形式はClaude Code 2.1.337の読み込み規則の写しで、上流の変更は追わない。grader の正規表現は Node があれば JavaScript で、なければ Python で近似して検査する。"
+    },
+    {
+      "id": "self-samwise-schedule",
+      "kind": "command",
+      "tier": "integration",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_samwise_schedule"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 120,
+      "protocol": "python-unittest",
+      "proves": "schedule.pyが再実行しても登録を1つに保ち、他のcron行と他のjobのplistを変えず、試し実行の失敗と起動しないjobを成功と報告せず、新しいものがない週はモデルを呼ばず、読めないリポジトリを次回も対象に残し、agentの予定一覧の重複・時刻・停止・promptの違いを見つける。",
+      "limitations": "launchctl・crontab・gh・claudeは一時フォルダの代役。実際のlaunchdとcron、GitHub、モデルの応答、agentのクラウド定期実行は確かめない。"
     }
   ],
   "conflicts": []
