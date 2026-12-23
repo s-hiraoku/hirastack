@@ -306,20 +306,37 @@ def foreign_agent():
 
 
 def register(conf, scheduler):
+    """Register the job, or refuse and put the earlier one back; returns a function that undoes a success."""
     if scheduler == "cron":
-        table = without_block(read_crontab())
+        before = read_crontab()
+        table = without_block(before)
         if table and not table.endswith("\n"):
             table += "\n"
         write_crontab(table + cron_block(conf))
-        return
+        return lambda: write_crontab(before)
     previous = plist_path().read_text() if plist_path().exists() else None
+
+    def restore():
+        if previous is None:
+            call(["launchctl", "bootout", f"{gui_domain()}/{LABEL}"])
+            plist_path().unlink()
+            return
+        problem = load_agent(previous)
+        if problem:
+            raise Refused(problem)
+
     problem = load_agent(plistlib.dumps(launch_agent(conf)).decode())
     if problem:
-        if previous is None:
-            plist_path().unlink()
-        elif load_agent(previous):
-            problem += "; the earlier job could not be loaded again either"
-        raise Refused(f"launchctl bootstrap failed: {problem}")
+        refuse_after(restore, f"launchctl bootstrap failed: {problem}")
+    return restore
+
+
+def refuse_after(undo, reason):
+    try:
+        undo()
+    except (Refused, OSError) as error:
+        reason += f"; the earlier registration could not be restored: {error}"
+    raise Refused(reason)
 
 
 def load_agent(plist):
@@ -357,7 +374,7 @@ def probe(conf):
                 pass
         deadline = time.monotonic() + (PROBE_SECONDS if scheduler == "launchd" else 0)
         while True:
-            report = read_json(home() / "state.json", {}).get("probe", {})
+            report = read_json(home() / "probe.json", {})
             if report.get("token") == token:
                 return {"ok": report["ok"], "errors": report["errors"]}
             if time.monotonic() >= deadline:
@@ -507,9 +524,8 @@ def run_probe(conf, token):
             ask_agent(conf, "Reply with the single word ok.")
         except (RuntimeError, OSError, subprocess.TimeoutExpired) as error:
             errors.append(str(error))
-    state = read_json(home() / "state.json", {})
-    state["probe"] = {"token": token, "at": stamp(), "ok": not errors, "errors": errors}
-    write_json(home() / "state.json", state)
+    # Its own file: a weekly run in progress saves state.json over anything added meanwhile.
+    write_json(home() / "probe.json", {"token": token, "at": stamp(), "ok": not errors, "errors": errors})
     return {"ok": not errors, "probe": True, "errors": errors}
 
 
@@ -535,8 +551,11 @@ def run_weekly():
     for repo in conf["repos"]:
         try:
             name = repo["name"]
-            prs, rows, still = look(repo, since.get(name, week_ago), failing.get(name))
-            found[name], failing[name] = (prs, rows), still
+            last = failing.get(name, {})
+            # Row ids only mean something within one ledger.
+            known = last["rows"] if last.get("ledger") == repo["ledger"] else None
+            prs, rows, still = look(repo, since.get(name, week_ago), known)
+            found[name], failing[name] = (prs, rows), {"ledger": repo["ledger"], "rows": still}
             if len(prs) >= PR_LIMIT:
                 errors.append(f"{name}: only {PR_LIMIT} pull requests since {since.get(name, week_ago)} are listed; any others were not looked at")
         except (RuntimeError, OSError, ValueError, subprocess.TimeoutExpired) as error:
@@ -601,8 +620,11 @@ def command_install(args):
     if source != copy.resolve():
         write_private(copy, source.read_text())
     # Settings follow the registration, so a refused one leaves the earlier offer as it was.
-    register(conf, scheduler)
-    write_json(home() / "config.json", conf)
+    undo = register(conf, scheduler)
+    try:
+        write_json(home() / "config.json", conf)
+    except OSError as error:
+        refuse_after(undo, f"the settings could not be saved: {error}")
     return command_verify(args)
 
 
@@ -620,7 +642,7 @@ def command_verify(_):
 def command_status(_):
     conf = read_json(home() / "config.json", None)
     state = read_json(home() / "state.json", {})
-    probe_report = {key: value for key, value in state.get("probe", {}).items() if key != "token"}
+    probe_report = {key: value for key, value in read_json(home() / "probe.json", {}).items() if key != "token"}
     return {"ok": True, "settings": conf, "registered": bool(conf) and matches(conf, conf["scheduler"]),
             "entries": registered(), "last_test": probe_report or None, "last_run": state.get("last_run")}
 
@@ -640,7 +662,7 @@ def command_uninstall(_):
         if rest != table:
             write_crontab(rest)
             removed.append("cron")
-    for name in ("config.json", "schedule.py", "probe"):
+    for name in ("config.json", "schedule.py", "probe", "probe.json"):
         (home() / name).unlink(missing_ok=True)
     return {"ok": True, "removed": removed, "kept": str(home() / "offers")}
 

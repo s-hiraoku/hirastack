@@ -157,6 +157,33 @@ class SamwiseScheduleTests(unittest.TestCase):
                 self.assertTrue(status["registered"])
                 self.assertEqual([repo["name"] for repo in status["settings"]["repos"]], ["acme/api", "acme/shop"])
 
+    def test_registration_is_undone_when_the_settings_cannot_be_saved(self):
+        write = self.module.write_json
+
+        def full_disk(path, value):
+            if path.name == "config.json":
+                raise OSError("no space left")
+            write(path, value)
+
+        later = [*ANSWERS[:-4], "--time", "10:00", "--timezone", "UTC"]
+        for system, scheduler in (("Darwin", "launchd"), ("Linux", "cron")):
+            with self.subTest(scheduler), mock.patch.object(self.module.platform, "system", return_value=system):
+                with mock.patch.object(self.module, "write_json", full_disk):
+                    self.assertIn("no space left", self.install(scheduler)[1]["refused"])
+                self.assertEqual(self.cli("detect")[1]["registered"], [])
+                self.install(scheduler)
+                with mock.patch.object(self.module, "write_json", full_disk):
+                    refusal = self.cli("install", "--scheduler", scheduler, *later)[1]["refused"]
+                self.assertNotIn("could not be restored", refusal)
+                self.assertTrue(self.cli("status")[1]["registered"])
+                self.cli("uninstall")
+
+    def test_refusal_says_when_the_earlier_job_is_gone(self):
+        self.on("Darwin")
+        self.install("launchd")
+        with mock.patch.object(self.module, "load_agent", return_value="Bootstrap failed: 5"):
+            self.assertIn("could not be restored", self.install("launchd")[1]["refused"])
+
     def test_registration_is_recognised_from_another_python(self):
         self.on("Darwin")
         self.install("launchd")
@@ -225,6 +252,31 @@ class SamwiseScheduleTests(unittest.TestCase):
         self.cli("run")
         self.world(before="fail", now="fail")
         self.assertIsNotNone(self.cli("run")[1]["offer"])
+
+    def test_rows_of_another_ledger_are_not_taken_for_known(self):
+        self.on("Linux")
+        self.install("cron", "--no-agent")
+        self.world(before="pass", now="fail")
+        self.cli("run")
+        moved = [answer.replace("docs/ledger.md", "docs/other.md") for answer in ANSWERS]
+        self.cli("install", "--scheduler", "cron", *moved, "--no-agent")
+        self.assertIsNotNone(self.cli("run")[1]["offer"])
+        self.assertIsNone(self.cli("run")[1]["offer"])
+
+    def test_weekly_run_in_progress_keeps_the_test_report(self):
+        self.on("Linux")
+        self.world(unreadable=["acme/shop"])
+        self.install("cron", "--no-agent")
+        self.world()
+        look = self.module.look
+
+        def look_during_a_test(*args):
+            self.assertTrue(self.cli("verify")[1]["ok"])
+            return look(*args)
+
+        with mock.patch.object(self.module, "look", look_during_a_test):
+            self.cli("run")
+        self.assertTrue(self.cli("status")[1]["last_test"]["ok"])
 
     def test_ledger_row_survives_an_unescaped_pipe(self):
         self.assertEqual(self.module.failing_rows(ledger("fail").replace("a \\| b", "test -f a || exit 1")), {"L1": "tests run"})
