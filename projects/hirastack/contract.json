@@ -328,7 +328,7 @@
         "tests.test_harness.RepositoryLayoutTests"
       ],
       "cwd": ".",
-      "timeout_seconds": 120,
+      "timeout_seconds": 300,
       "protocol": "python-unittest",
       "proves": "別originの一時Git repoを実CLIでinit→audit→plan→executeし、TAP・unittest・JUnit・Jest・go test・cargoの集計を同じrunnerで読み、projects/が自己契約だけを持ち、自己契約がtests/の全テストをどれかのcheckで実行することを確かめる。",
       "limitations": "合成一時Git repoとowned local process。全OS/実service/悪意あるcommandのsandbox/全設計解釈の証明ではない。POSIX ps観測可能な環境を要求。"
@@ -355,7 +355,7 @@
         "tests.test_harness.HarnessTests.test_review_hints_show_changed_text_and_missing_files"
       ],
       "cwd": ".",
-      "timeout_seconds": 120,
+      "timeout_seconds": 300,
       "protocol": "python-unittest",
       "proves": "設計書の変更・未レビューの新文書・docs配下の非Markdown資産・origin違い・不正な契約・引用hash（CRLFを含む）・契約自身の掲載をauditが見つけ、未レビューdraftと設計drift後の実行を拒否する。",
       "limitations": "合成一時Git repoとowned local process。全OS/実service/悪意あるcommandのsandbox/全設計解釈の証明ではない。POSIX ps観測可能な環境を要求。"
@@ -384,7 +384,7 @@
         "tests.test_harness.ProtocolTests"
       ],
       "cwd": ".",
-      "timeout_seconds": 120,
+      "timeout_seconds": 300,
       "protocol": "python-unittest",
       "proves": "manual・open conflict・unresolved・plan only・失敗・runtime不足・skip・TODO・0件・集計なし/不整合・レポート欠落を、どのprotocolでも合格にしない。",
       "limitations": "合成一時Git repoとowned local process。全OS/実service/悪意あるcommandのsandbox/全設計解釈の証明ではない。POSIX ps観測可能な環境を要求。"
@@ -411,7 +411,7 @@
         "tests.test_harness.HarnessTests.test_exited_parent_does_not_leave_running_child"
       ],
       "cwd": ".",
-      "timeout_seconds": 120,
+      "timeout_seconds": 300,
       "protocol": "python-unittest",
       "proves": "新しいevidenceへ保存して上書きせず、target identityを記録し、timeoutと終了した親の子を止め、owned group終了を確認できたときだけscratchを消し、target・helperの途中変更とpath escapeを拒否する。",
       "limitations": "合成一時Git repoとowned local process。全OS/実service/悪意あるcommandのsandbox/全設計解釈の証明ではない。POSIX ps観測可能な環境を要求。"
@@ -428,7 +428,7 @@
         "tests.test_skills"
       ],
       "cwd": ".",
-      "timeout_seconds": 60,
+      "timeout_seconds": 300,
       "protocol": "python-unittest",
       "proves": "skills検査そのものが、名前の不一致・壊れたリンク・manifestの漏れ・呼び出し方針の食い違い・evalケースの欠落と不正な形式を見つけ、正しいリポジトリを通す。",
       "limitations": "合成した一時リポジトリでの検査。スキルの振る舞いはclaude plugin evalの結果でしか示せない。"
@@ -445,7 +445,7 @@
         "tests.test_harness.DoctorAndPackagingTests"
       ],
       "cwd": ".",
-      "timeout_seconds": 60,
+      "timeout_seconds": 300,
       "protocol": "python-unittest",
       "proves": "doctorが必須ツールの欠落だけで失敗し、任意のスキルを対象とpluginのcacheから見つけ、何もインストールしない。plugin.jsonが全スキルを挙げ、その版がpyproject.tomlと一致する。",
       "limitations": "偽のPATHとホームでの検査。実際のagentごとのplugin配置の網羅は保証しない。"
@@ -465,7 +465,7 @@
         "evals"
       ],
       "cwd": ".",
-      "timeout_seconds": 60,
+      "timeout_seconds": 300,
       "protocol": "exit",
       "proves": "全スキルのfrontmatter・相対リンク・plugin.jsonの列挙・openai.yamlの呼び出し方針が整合し、各スキルにclaude plugin evalが読める形式のevalケースがある。",
       "limitations": "形式の検査だけ。スキルの振る舞いはclaude plugin evalの実行結果でしか示せず、この契約は振る舞いの合格を主張しない。evalケース形式はClaude Code 2.1.337の読み込み規則の写しで、上流の変更は追わない。grader の正規表現は Node があれば JavaScript で、なければ Python で近似して検査する。"
@@ -482,7 +482,7 @@
         "tests.test_samwise_schedule"
       ],
       "cwd": ".",
-      "timeout_seconds": 120,
+      "timeout_seconds": 300,
       "protocol": "python-unittest",
       "proves": "schedule.pyが再実行しても登録を1つに保ち、他のcron行と他のjobのplistを変えず、試し実行の失敗と起動しないjobを成功と報告せず、新しいものがない週はモデルを呼ばず、読めないリポジトリを次回も対象に残し、agentの予定一覧の重複・時刻・停止・promptの違いを見つける。",
       "limitations": "launchctl・crontab・gh・claudeは一時フォルダの代役。実際のlaunchdとcron、GitHub、モデルの応答、agentのクラウド定期実行は確かめない。"

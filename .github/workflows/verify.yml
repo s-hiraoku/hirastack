@@ -14,8 +14,12 @@ concurrency:
 jobs:
   python-project:
     name: Python contract (${{ matrix.os }}, ${{ matrix.python }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    # macos-latest is arm64, and GitHub often has no arm64 runner to give: the job is
+    # cancelled after 15 minutes without starting. Run on Intel instead; macos-15-intel
+    # was faster and steadier than macos-26-intel. matrix.os stays as is because the
+    # required checks on main are matched by job name.
+    runs-on: ${{ matrix.os == 'macos-latest' && 'macos-15-intel' || matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -35,6 +39,9 @@ jobs:
         run: |
           python3 -m hirastack audit --target "$PWD" --spec projects/hirastack/contract.json
           python3 -m hirastack run --target "$PWD" --spec projects/hirastack/contract.json --out "$RUNNER_TEMP/self-proof" --execute
+      - name: Show the failed report
+        if: failure()
+        run: tail -n +1 "$RUNNER_TEMP"/self-proof/report.md "$RUNNER_TEMP"/self-proof/*.log
       - name: Retain contract report and assertion output
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
