@@ -19,7 +19,7 @@ jobs:
     # macOS version instead. matrix.os stays as is because the required checks on main
     # are matched by job name.
     runs-on: ${{ matrix.os == 'macos-latest' && 'macos-26-intel' || matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -56,12 +56,12 @@ jobs:
   probe:
     name: Probe (${{ matrix.image }}, ${{ matrix.try }})
     runs-on: ${{ matrix.image }}
-    timeout-minutes: 10
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         image: [macos-15-intel, macos-26-intel]
-        try: [1, 2, 3]
+        try: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -72,10 +72,11 @@ jobs:
         with:
           python-version: "3.11"
       - working-directory: hirastack
+        timeout-minutes: 8
         run: |
           uptime; ps -Aro %cpu,comm | head -8
           python3 -m hirastack run --target "$PWD" --spec projects/hirastack/contract.json --out "$RUNNER_TEMP/self-proof" --execute
       - if: always()
-        run: uptime; grep -hE '^Ran ' "$RUNNER_TEMP"/self-proof/*.log; grep -E '"(id|status|duration[a-z_]*|elapsed[a-z_]*)"' "$RUNNER_TEMP/self-proof/report.json"
+        run: uptime; ps -Aro %cpu,etime,command | head -12; ls -la "$RUNNER_TEMP/self-proof"; grep -hE '^Ran ' "$RUNNER_TEMP"/self-proof/*.log; grep -E '"(id|status|duration[a-z_]*|elapsed[a-z_]*)"' "$RUNNER_TEMP/self-proof/report.json"
       - if: failure()
-        run: tail -n +1 "$RUNNER_TEMP"/self-proof/report.md "$RUNNER_TEMP"/self-proof/*.log
+        run: tail -n +1 "$RUNNER_TEMP"/self-proof/*.log
