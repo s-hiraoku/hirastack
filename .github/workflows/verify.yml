@@ -14,7 +14,11 @@ concurrency:
 jobs:
   python-project:
     name: Python contract (${{ matrix.os }}, ${{ matrix.python }})
-    runs-on: ${{ matrix.os }}
+    # macos-latest is arm64, and GitHub often has no arm64 runner to give: the job is
+    # cancelled after 15 minutes without starting. Run on the Intel image of the same
+    # macOS version instead. matrix.os stays as is because the required checks on main
+    # are matched by job name.
+    runs-on: ${{ matrix.os == 'macos-latest' && 'macos-26-intel' || matrix.os }}
     timeout-minutes: 10
     strategy:
       fail-fast: false
