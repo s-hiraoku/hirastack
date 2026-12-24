@@ -15,10 +15,10 @@ jobs:
   python-project:
     name: Python contract (${{ matrix.os }}, ${{ matrix.python }})
     # macos-latest is arm64, and GitHub often has no arm64 runner to give: the job is
-    # cancelled after 15 minutes without starting. Run on the Intel image of the same
-    # macOS version instead. matrix.os stays as is because the required checks on main
-    # are matched by job name.
-    runs-on: ${{ matrix.os == 'macos-latest' && 'macos-26-intel' || matrix.os }}
+    # cancelled after 15 minutes without starting. Run on Intel instead; macos-15-intel
+    # was faster and steadier than macos-26-intel. matrix.os stays as is because the
+    # required checks on main are matched by job name.
+    runs-on: ${{ matrix.os == 'macos-latest' && 'macos-15-intel' || matrix.os }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -52,31 +52,3 @@ jobs:
             ${{ runner.temp }}/self-proof/report.json
             ${{ runner.temp }}/self-proof/report.md
             ${{ runner.temp }}/self-proof/*.log
-  # Temporary: find what fails now and then on Intel. Removed before review.
-  probe:
-    name: Probe (${{ matrix.image }}, ${{ matrix.try }})
-    runs-on: ${{ matrix.image }}
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        image: [macos-15-intel, macos-26-intel]
-        try: [1, 2, 3, 4, 5]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-          path: hirastack
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: "3.11"
-      - working-directory: hirastack
-        timeout-minutes: 8
-        run: |
-          uptime; ps -Aro %cpu,comm | head -8
-          python3 -m hirastack run --target "$PWD" --spec projects/hirastack/contract.json --out "$RUNNER_TEMP/self-proof" --execute
-      - if: always()
-        run: uptime; ps -Aro %cpu,etime,command | head -12; ls -la "$RUNNER_TEMP/self-proof"; grep -hE '^Ran ' "$RUNNER_TEMP"/self-proof/*.log; grep -E '"(id|status|duration[a-z_]*|elapsed[a-z_]*)"' "$RUNNER_TEMP/self-proof/report.json"
-      - if: failure()
-        run: tail -n +1 "$RUNNER_TEMP"/self-proof/*.log
